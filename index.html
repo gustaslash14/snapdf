@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNA PDF Editor - Beta 2</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+:root {
+--primary: #dc2626;
+--primary-hover: #b91c1c;
+--primary-light: #fef2f2;
+--success: #16a34a;
+--success-hover: #15803d;
+--success-light: #f0fdf4;
+--info: #3b82f6;
+--info-hover: #2563eb;
+--info-light: #eff6ff;
+--secondary: #64748b;
+--warning: #f59e0b;
+--bg-main: #f8fafc;
+--bg-sidebar: #ffffff;
+--text-primary: #0f172a;
+--text-secondary: #64748b;
+--border: #e2e8f0;
+--shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+--shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+--shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+background: var(--bg-main);
+color: var(--text-primary);
+min-height: 100vh;
+display: flex;
+}
+.sidebar {
+width: 280px;
+background: var(--bg-sidebar);
+border-right: 1px solid var(--border);
+min-height: 100vh;
+padding: 2rem 1.5rem;
+position: fixed;
+left: 0;
+top: 0;
+z-index: 100;
+display: flex;
+flex-direction: column;
+}
+.brand {
+display: flex;
+align-items: center;
+gap: 0.75rem;
+margin-bottom: 2.5rem;
+padding-bottom: 1.5rem;
+border-bottom: 1px solid var(--border);
+}
+.brand-icon {
+width: 42px;
+height: 42px;
+background: linear-gradient(135deg, var(--primary) 0%, #991b1b 100%);
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+color: white;
+font-weight: 800;
+font-size: 13px;
+letter-spacing: 0.5px;
+box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+}
+.brand-text { display: flex; flex-direction: column; }
+.brand-name { font-weight: 700; font-size: 1.1rem; color: var(--text-primary); line-height: 1.2; }
+.brand-sub { font-size: 0.75rem; color: var(--text-secondary); font-weight: 500; }
+.nav-section { margin-bottom: 1.5rem; }
+.nav-label {
+font-size: 0.7rem; font-weight: 600; color: var(--text-secondary);
+text-transform: uppercase; letter-spacing: 0.05em;
+margin-bottom: 0.75rem; padding-left: 0.75rem;
+}
+.nav-item {
+display: flex; align-items: center; gap: 0.75rem;
+padding: 0.75rem; border-radius: 8px;
+color: var(--text-secondary); font-size: 0.875rem;
+font-weight: 500; cursor: pointer; transition: all 0.2s;
+margin-bottom: 0.25rem; border: none; background: transparent;
+width: 100%; text-align: left;
+}
+.nav-item:hover { background: var(--primary-light); color: var(--primary); }
+.nav-item.active {
+background: var(--primary); color: white;
+box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+}
+.nav-item i { width: 20px; font-size: 1rem; }
+.sidebar-footer { margin-top: auto; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.main-content { margin-left: 280px; flex: 1; padding: 2rem 3rem; min-height: 100vh; }
+.page-header { margin-bottom: 2rem; }
+.page-title { font-size: 1.875rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; }
+.page-subtitle { color: var(--text-secondary); font-size: 0.95rem; }
+.content-card {
+background: white; border-radius: 12px;
+border: 1px solid var(--border); padding: 2rem;
+margin-bottom: 1.5rem; box-shadow: var(--shadow-sm);
+}
+.content-card:hover { box-shadow: var(--shadow-md); }
+.card-header-custom {
+display: flex; align-items: center; gap: 0.75rem;
+margin-bottom: 1.5rem; padding-bottom: 1rem;
+border-bottom: 1px solid var(--border);
+}
+.card-header-icon {
+width: 40px; height: 40px; background: var(--primary-light);
+border-radius: 8px; display: flex; align-items: center;
+justify-content: center; color: var(--primary); font-size: 1.1rem;
+flex-shrink: 0;
+}
+.card-header-title { font-size: 1.125rem; font-weight: 600; color: var(--text-primary); }
+.card-header-desc { font-size: 0.875rem; color: var(--text-secondary); }
+.file-upload-box {
+border: 2px dashed var(--border); border-radius: 12px;
+padding: 2.5rem 2rem; text-align: center;
+background: var(--bg-main); transition: all 0.3s; cursor: pointer;
+position: relative;
+}
+.file-upload-box:hover { border-color: var(--primary); background: var(--primary-light); }
+.file-upload-box i { font-size: 2.5rem; color: var(--primary); margin-bottom: 0.75rem; }
+.file-upload-box .upload-text { font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem; font-size: 1rem; }
+.file-upload-box .upload-hint { font-size: 0.875rem; color: var(--text-secondary); }
+.file-name-display {
+margin-top: 1rem; padding: 0.75rem 1rem;
+background: var(--success-light); border: 1px solid var(--success);
+border-radius: 8px; display: none; align-items: center;
+gap: 0.5rem; font-size: 0.875rem;
+color: var(--success); font-weight: 500;
+}
+.file-name-display.show { display: flex; }
+.file-name-display i { font-size: 1rem; margin: 0; color: var(--success); }
+.btn-primary-custom {
+background: linear-gradient(180deg, var(--primary) 0%, var(--primary-hover) 100%);
+color: white; border: none; padding: 0.75rem 1.5rem;
+border-radius: 8px; font-weight: 600; font-size: 0.95rem;
+transition: all 0.2s; display: inline-flex;
+align-items: center; justify-content: center; gap: 0.5rem;
+box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3), 0 2px 4px rgba(0,0,0,0.1);
+text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+.btn-primary-custom:hover {
+background: linear-gradient(180deg, var(--primary-hover) 0%, #991b1b 100%);
+transform: translateY(-2px);
+box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4), 0 3px 6px rgba(0,0,0,0.15);
+}
+.btn-info-custom {
+background: linear-gradient(180deg, var(--info) 0%, var(--info-hover) 100%);
+color: white; border: none; padding: 0.75rem 1.5rem;
+border-radius: 8px; font-weight: 600; font-size: 0.95rem;
+transition: all 0.2s; display: inline-flex;
+align-items: center; justify-content: center; gap: 0.5rem;
+box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3), 0 2px 4px rgba(0,0,0,0.1);
+text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+.btn-info-custom:hover {
+background: linear-gradient(180deg, var(--info-hover) 0%, #1d4ed8 100%);
+transform: translateY(-2px);
+box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4), 0 3px 6px rgba(0,0,0,0.15);
+}
+.btn-secondary-custom {
+background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+color: var(--text-primary); border: 1px solid var(--border);
+padding: 0.75rem 1.5rem; border-radius: 8px;
+font-weight: 600; font-size: 0.95rem;
+transition: all 0.2s; display: inline-flex;
+align-items: center; justify-content: center; gap: 0.5rem;
+box-shadow: 0 2px 4px rgba(0,0,0,0.08); text-align: center;
+}
+.btn-secondary-custom:hover {
+background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+border-color: var(--secondary); transform: translateY(-1px);
+box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+}
+.btn-outline-custom {
+background: linear-gradient(180deg, #ffffff 0%, #fef2f2 100%);
+color: var(--primary); border: 2px solid var(--primary);
+padding: 0.75rem 1.5rem; border-radius: 8px;
+font-weight: 600; font-size: 0.95rem;
+transition: all 0.2s; display: inline-flex;
+align-items: center; justify-content: center; gap: 0.5rem;
+box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15), 0 2px 4px rgba(0,0,0,0.08);
+text-align: center;
+}
+.btn-outline-custom:hover {
+background: linear-gradient(180deg, var(--primary-light) 0%, #fee2e2 100%);
+border-color: var(--primary-hover); color: var(--primary-hover);
+transform: translateY(-1px);
+box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25), 0 3px 6px rgba(0,0,0,0.1);
+}
+.btn-danger-custom {
+background: linear-gradient(180deg, var(--primary) 0%, var(--primary-hover) 100%);
+color: white; border: none; padding: 0.75rem 1.5rem;
+border-radius: 8px; font-weight: 600; font-size: 0.95rem;
+transition: all 0.2s; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+}
+.btn-danger-custom:hover {
+background: linear-gradient(180deg, var(--primary-hover) 0%, #991b1b 100%);
+}
+.form-control-custom {
+border: 1px solid var(--border); border-radius: 8px;
+padding: 0.625rem 0.875rem; font-size: 0.875rem; transition: all 0.2s;
+}
+.form-control-custom:focus {
+border-color: var(--primary);
+box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1); outline: none;
+}
+.form-label-custom {
+font-size: 0.875rem; font-weight: 600;
+color: var(--text-primary); margin-bottom: 0.5rem; display: block;
+}
+.toolbar {
+background: var(--bg-main); border: 1px solid var(--border);
+border-radius: 10px; padding: 1rem;
+display: flex; align-items: center; gap: 1rem;
+flex-wrap: wrap; margin-bottom: 1.5rem;
+}
+.toolbar-item { display: flex; align-items: center; gap: 0.5rem; }
+.toolbar-label { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+.canvas-container {
+background: white; border: 1px solid var(--border);
+border-radius: 12px; padding: 1rem;
+display: inline-block; position: relative;
+box-shadow: var(--shadow-sm);
+}
+.grid-cards {
+display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+gap: 1rem; margin-top: 1.5rem;
+}
+.grid-card {
+background: white; border: 1px solid var(--border);
+border-radius: 10px; padding: 1rem; text-align: center;
+position: relative; transition: all 0.2s;
+}
+.grid-card:hover {
+border-color: var(--primary); box-shadow: var(--shadow-md);
+transform: translateY(-2px);
+}
+.grid-card img {
+width: 100%; height: 140px; object-fit: contain;
+background: var(--bg-main); border-radius: 6px; margin-bottom: 0.5rem;
+}
+.grid-card-badge {
+position: absolute; top: 0.5rem; left: 0.5rem;
+background: var(--primary); color: white;
+font-size: 0.7rem; font-weight: 600;
+padding: 0.25rem 0.5rem; border-radius: 12px;
+}
+.grid-card-delete {
+position: absolute; top: 0.5rem; right: 0.5rem;
+background: var(--primary); color: white; border: none;
+border-radius: 50%; width: 24px; height: 24px;
+font-size: 0.75rem; cursor: pointer;
+opacity: 0; transition: opacity 0.2s;
+}
+.grid-card:hover .grid-card-delete { opacity: 1; }
+.draggable-img {
+position: absolute; cursor: move;
+border: 2px dashed transparent;
+background: transparent;
+padding: 4px; user-select: none;
+border-radius: 6px; z-index: 5;
+transition: border-color 0.2s ease;
+box-sizing: border-box;
+}
+.draggable-img:hover,
+.draggable-img.active-focus {
+border: 2px dashed var(--primary);
+}
+.draggable-img img {
+display: block; width: 100%; height: 100%; pointer-events: none;
+}
+.draggable-text-box {
+position: absolute; cursor: move;
+border: 2px dashed transparent;
+padding: 4px 8px; user-select: none;
+border-radius: 6px; z-index: 20;
+}
+.draggable-text-box.active-focus {
+border: 2px dashed var(--primary);
+background: rgba(255, 255, 255, 0.95);
+}
+.draggable-text-box textarea {
+border: none; background: transparent; resize: none; outline: none;
+font-family: inherit; font-size: 14px; color: var(--primary);
+font-weight: 600; width: 100%; height: 100%;
+}
+.popup-overlay {
+position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px);
+display: none; justify-content: center; align-items: center;
+z-index: 9999;
+}
+.popup-box {
+background: white; padding: 2rem; border-radius: 12px;
+text-align: center; max-width: 400px; width: 90%;
+box-shadow: var(--shadow-lg);
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+@media (max-width: 1024px) {
+.sidebar { width: 240px; }
+.main-content { margin-left: 240px; padding: 1.5rem; }
+}
+@media (max-width: 768px) {
+.sidebar { width: 100%; position: relative; min-height: auto; }
+.main-content { margin-left: 0; }
+body { flex-direction: column; }
+}
+input[type="range"] {
+width: 100%; height: 6px; border-radius: 3px;
+background: var(--border); outline: none; -webkit-appearance: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+-webkit-appearance: none; width: 18px; height: 18px;
+border-radius: 50%; background: var(--primary);
+cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+input[type="color"] {
+width: 40px; height: 36px; border: 1px solid var(--border);
+border-radius: 6px; cursor: pointer; padding: 2px;
+}
+.resizer-se, .text-resizer-se {
+position: absolute; width: 12px; height: 12px;
+background: var(--primary); border: 2px solid white;
+border-radius: 50%; right: -6px; bottom: -6px;
+cursor: se-resize; z-index: 25;
+opacity: 0; transition: opacity 0.2s;
+}
+.text-rotate-handle {
+position: absolute; width: 12px; height: 12px;
+background: var(--warning); border: 2px solid white;
+border-radius: 50%; top: -12px; left: 50%;
+transform: translateX(-50%); cursor: grab;
+z-index: 25; opacity: 0; transition: opacity 0.2s;
+}
+.draggable-img:hover .resizer-se,
+.draggable-img.active-focus .resizer-se,
+.draggable-text-box.active-focus .text-resizer-se,
+.draggable-text-box.active-focus .text-rotate-handle {
+opacity: 1;
+}
+.delete-btn, .text-delete-btn {
+position: absolute; top: -8px; right: -8px;
+background: var(--primary); color: white;
+border: 2px solid white; border-radius: 50%;
+width: 20px; height: 20px; font-size: 10px;
+line-height: 16px; text-align: center;
+cursor: pointer; z-index: 30;
+opacity: 0; transition: opacity 0.2s;
+}
+.draggable-img:hover .delete-btn,
+.draggable-img.active-focus .delete-btn,
+.draggable-text-box.active-focus .text-delete-btn {
+opacity: 1;
+}
+#strike-canvas { position: absolute; top: 0; left: 0; z-index: 10; cursor: crosshair; }
+.merge-card { cursor: grab; }
+.merge-card:active { cursor: grabbing; }
+.merge-card.dragging { opacity: 0.5; border: 2px dashed var(--primary); }
+.merge-card-over { border-color: var(--primary); background: var(--primary-light); transform: scale(1.05); }
+.split-info-box {
+background: var(--info-light);
+border: 1px solid var(--info);
+border-radius: 8px;
+padding: 1rem;
+margin-bottom: 1.5rem;
+display: flex;
+align-items: center;
+gap: 0.75rem;
+}
+.split-info-box i { color: var(--info); font-size: 1.2rem; }
+.split-info-box strong { color: var(--text-primary); }
+.split-selection-summary {
+background: var(--success-light);
+border: 1px solid var(--success);
+border-radius: 8px;
+padding: 0.75rem 1rem;
+margin-bottom: 1.5rem;
+display: flex;
+align-items: center;
+justify-content: space-between;
+flex-wrap: wrap;
+gap: 0.5rem;
+}
+.split-selection-summary .summary-text {
+font-size: 0.875rem;
+font-weight: 600;
+color: var(--success);
+}
+.split-selection-summary .summary-text span {
+font-size: 1.1rem;
+font-weight: 700;
+}
+.split-page-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+gap: 1rem;
+margin-top: 1rem;
+}
+.split-page-card {
+background: white;
+border: 2px solid var(--border);
+border-radius: 10px;
+padding: 0.5rem;
+text-align: center;
+position: relative;
+cursor: pointer;
+transition: all 0.2s ease;
+user-select: none;
+}
+.split-page-card:hover {
+border-color: var(--primary);
+box-shadow: var(--shadow-md);
+transform: translateY(-2px);
+}
+.split-page-card.selected {
+border-color: var(--success);
+background: var(--success-light);
+box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+}
+.split-page-card.selected .page-thumbnail {
+border-color: var(--success);
+}
+.split-page-card .page-thumbnail {
+width: 100%;
+height: 160px;
+object-fit: contain;
+background: var(--bg-main);
+border: 1px solid var(--border);
+border-radius: 6px;
+margin-bottom: 0.5rem;
+transition: all 0.2s;
+}
+.split-page-card .page-number {
+font-size: 0.8rem;
+font-weight: 600;
+color: var(--text-secondary);
+margin-bottom: 0.25rem;
+}
+.split-page-card .split-badge {
+position: absolute;
+top: 0.5rem;
+left: 0.5rem;
+background: var(--primary);
+color: white;
+font-size: 0.7rem;
+font-weight: 700;
+padding: 0.2rem 0.5rem;
+border-radius: 12px;
+z-index: 2;
+}
+.split-page-card .check-indicator {
+position: absolute;
+top: 0.5rem;
+right: 0.5rem;
+width: 24px;
+height: 24px;
+background: var(--border);
+color: white;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 0.75rem;
+z-index: 2;
+transition: all 0.2s;
+}
+.split-page-card.selected .check-indicator {
+background: var(--success);
+box-shadow: 0 2px 6px rgba(22, 163, 74, 0.4);
+}
+.split-page-card input[type="checkbox"] {
+position: absolute;
+opacity: 0;
+pointer-events: none;
+}
+.split-page-card .thumbnail-loading {
+width: 100%;
+height: 160px;
+display: flex;
+align-items: center;
+justify-content: center;
+background: var(--bg-main);
+border: 1px solid var(--border);
+border-radius: 6px;
+margin-bottom: 0.5rem;
+color: var(--text-secondary);
+font-size: 0.8rem;
+}
+.split-page-card .thumbnail-loading i {
+margin-right: 0.5rem;
+animation: spin 1s linear infinite;
+}
+@keyframes spin {
+from { transform: rotate(0deg); }
+to { transform: rotate(360deg); }
+}
+.page-navigation {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 1rem;
+margin: 1.5rem 0;
+padding: 1rem;
+background: var(--bg-main);
+border: 1px solid var(--border);
+border-radius: 10px;
+}
+.page-nav-btn {
+background: white;
+border: 1px solid var(--border);
+padding: 0.5rem 1rem;
+border-radius: 6px;
+cursor: pointer;
+font-weight: 600;
+color: var(--text-primary);
+transition: all 0.2s;
+display: inline-flex;
+align-items: center;
+gap: 0.5rem;
+}
+.page-nav-btn:hover:not(:disabled) {
+border-color: var(--primary);
+color: var(--primary);
+}
+.page-nav-btn:disabled {
+opacity: 0.4;
+cursor: not-allowed;
+}
+.page-nav-info {
+font-weight: 600;
+color: var(--text-primary);
+font-size: 0.95rem;
+}
+.page-nav-info span {
+color: var(--primary);
+font-weight: 700;
+}
+.wm-range-options {
+display: flex;
+gap: 1.5rem;
+margin-bottom: 1rem;
+flex-wrap: wrap;
+}
+.wm-range-option {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+cursor: pointer;
+padding: 0.5rem 1rem;
+border: 1px solid var(--border);
+border-radius: 8px;
+transition: all 0.2s;
+}
+.wm-range-option:hover {
+border-color: var(--primary);
+background: var(--primary-light);
+}
+.wm-range-option.active {
+border-color: var(--primary);
+background: var(--primary-light);
+}
+.wm-range-option input[type="radio"] {
+cursor: pointer;
+}
+.wm-range-option label {
+cursor: pointer;
+font-weight: 500;
+font-size: 0.875rem;
+margin: 0;
+}
+.signature-toolbar {
+background: var(--bg-main);
+border: 1px solid var(--border);
+border-radius: 10px;
+padding: 1rem;
+margin-bottom: 1.5rem;
+display: flex;
+flex-wrap: wrap;
+gap: 0.75rem;
+align-items: center;
+}
+.signature-toolbar .toolbar-label {
+font-size: 0.8rem;
+font-weight: 600;
+color: var(--text-secondary);
+margin-right: 0.25rem;
+}
+.signature-toolbar select {
+min-width: 150px;
+}
+.signature-toolbar .btn {
+font-size: 0.85rem;
+padding: 0.5rem 1rem;
+}
+.signature-toolbar .btn:disabled {
+opacity: 0.5;
+cursor: not-allowed;
+}
+.signature-info {
+font-size: 0.8rem;
+color: var(--text-secondary);
+margin-left: auto;
+font-style: italic;
+}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+<div class="brand">
+<div class="brand-icon">SNA</div>
+<div class="brand-text">
+<div class="brand-name">SNA PDF</div>
+<div class="brand-sub">Editor Beta 2</div>
+</div>
+</div>
+<div class="nav-section">
+<div class="nav-label">Tools</div>
+<button class="nav-item active" id="btn-tab-edit" data-tab="edit"><i class="fa-solid fa-pen-to-square"></i><span>Tambah Teks & Coret</span></button>
+<button class="nav-item" id="btn-tab-pages" data-tab="pages"><i class="fa-solid fa-copy"></i><span>Manajemen Halaman</span></button>
+<button class="nav-item" id="btn-tab-sign" data-tab="sign"><i class="fa-solid fa-signature"></i><span>Tanda Tangan</span></button>
+<button class="nav-item" id="btn-tab-watermark" data-tab="watermark"><i class="fa-solid fa-stamp"></i><span>Watermark</span></button>
+<button class="nav-item" id="btn-tab-merge" data-tab="merge"><i class="fa-solid fa-object-ungroup"></i><span>Gabung PDF</span></button>
+<button class="nav-item" id="btn-tab-split" data-tab="split"><i class="fa-solid fa-scissors"></i><span>Split PDF</span></button>
+</div>
+<div class="sidebar-footer">
+<div style="font-size: 0.75rem; color: var(--text-secondary);">© 2026 IT Support SNA Medika</div>
+</div>
+</aside>
+<main class="main-content">
+<div id="content-tab-edit" class="tab-content active">
+<div class="page-header">
+<h1 class="page-title">Tambah Teks & Coret</h1>
+<p class="page-subtitle">Tambahkan teks koreksi atau coret bagian tertentu pada dokumen PDF</p>
+</div>
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-file-pdf"></i></div>
+<div><div class="card-header-title">Upload Dokumen</div><div class="card-header-desc">Pilih file PDF yang ingin diedit</div></div>
+</div>
+<div class="file-upload-box" id="editUploadBox">
+<i class="fa-solid fa-cloud-arrow-up"></i>
+<div class="upload-text">Klik atau seret file PDF ke sini</div>
+<div class="upload-hint">Maksimal ukuran file: 50MB</div>
+<input type="file" id="editPdfFile" accept="application/pdf" style="display: none;">
+</div>
+<div class="file-name-display" id="editFileName"><i class="fa-solid fa-file-pdf"></i><span id="editFileNameText"></span></div>
+</div>
+<div id="edit-workspace" style="display:none;">
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-pen"></i></div>
+<div><div class="card-header-title">Editor Dokumen</div><div class="card-header-desc">Coret teks atau tambahkan teks koreksi</div></div>
+</div>
+<div class="toolbar">
+<button class="btn-info-custom" id="btn-add-text"><i class="fa-solid fa-plus"></i> Tambah Teks</button>
+<div class="toolbar-item"><span class="toolbar-label">Ukuran:</span>
+<select id="globalFontSize" class="form-control-custom" style="width: 80px;">
+<option value="12">12px</option><option value="14" selected>14px</option><option value="16">16px</option>
+<option value="18">18px</option><option value="20">20px</option><option value="24">24px</option>
+<option value="28">28px</option><option value="32">32px</option>
+</select>
+</div>
+<div class="toolbar-item"><span class="toolbar-label">Warna Teks:</span><input type="color" id="globalTextColor" value="#dc3545"></div>
+<div class="toolbar-item"><span class="toolbar-label">Warna Coretan:</span><input type="color" id="globalStrikeColor" value="#dc3545"></div>
+<button class="btn-secondary-custom" id="btn-undo"><i class="fa-solid fa-rotate-left"></i> Undo</button>
+<button class="btn-secondary-custom" id="btn-reset-edits"><i class="fa-solid fa-trash-can"></i> Reset</button>
+</div>
+<div class="page-navigation" id="edit-page-nav" style="display:none;">
+<button class="page-nav-btn" id="edit-prev-page"><i class="fa-solid fa-chevron-left"></i> Sebelumnya</button>
+<div class="page-nav-info">Halaman <span id="edit-current-page">1</span> dari <span id="edit-total-pages">1</span></div>
+<button class="page-nav-btn" id="edit-next-page">Selanjutnya <i class="fa-solid fa-chevron-right"></i></button>
+</div>
+<div style="overflow: auto; max-height: 600px; text-align: center;">
+<div class="canvas-container" id="edit-canvas-container">
+<canvas id="edit-pdf-canvas"></canvas>
+<canvas id="strike-canvas"></canvas>
+</div>
+</div>
+<div style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: center;">
+<button class="btn-primary-custom" id="btn-save-edit"><i class="fa-solid fa-download"></i> Simpan & Unduh PDF</button>
+<button class="btn-outline-custom" id="btn-cancel-edit"><i class="fa-solid fa-xmark"></i> Batalkan</button>
+</div>
+</div>
+</div>
+</div>
+<div id="content-tab-pages" class="tab-content">
+<div class="page-header">
+<h1 class="page-title">Manajemen Halaman</h1>
+<p class="page-subtitle">Kelola, hapus, atau sisipkan halaman pada dokumen PDF</p>
+</div>
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-file-pdf"></i></div>
+<div><div class="card-header-title">Upload Dokumen</div><div class="card-header-desc">Pilih file PDF untuk dikelola halamannya</div></div>
+</div>
+<div class="file-upload-box" id="managerUploadBox">
+<i class="fa-solid fa-cloud-arrow-up"></i>
+<div class="upload-text">Klik atau seret file PDF ke sini</div>
+<div class="upload-hint">Maksimal ukuran file: 50MB</div>
+<input type="file" id="managePdfFile" accept="application/pdf" style="display: none;">
+</div>
+<div class="file-name-display" id="managerFileName"><i class="fa-solid fa-file-pdf"></i><span id="managerFileNameText"></span></div>
+</div>
+<div id="page-manager-workspace" style="display:none;">
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-circle-plus"></i></div>
+<div><div class="card-header-title">Sisipkan Halaman Baru</div><div class="card-header-desc">Tambahkan halaman kosong, PDF lain, atau gambar</div></div>
+</div>
+<div class="row g-3 mb-4">
+<div class="col-md-3"><label class="form-label-custom">Tipe Halaman</label>
+<select id="insertType" class="form-control-custom w-100"><option value="blank">Halaman Kosong</option><option value="pdf">Dari File PDF Lain</option><option value="image">Dari Gambar</option></select>
+</div>
+<div class="col-md-4" id="insertSourceWrapper" style="display: none;"><label class="form-label-custom" id="insertSourceLabel">Pilih File</label>
+<input type="file" id="insertSourceFile" class="form-control-custom w-100" accept="application/pdf, image/*">
+</div>
+<div class="col-md-3"><label class="form-label-custom">Sisipkan Setelah</label>
+<select id="insertAfterIndex" class="form-control-custom w-100"></select>
+</div>
+<div class="col-md-2"><label class="form-label-custom">&nbsp;</label>
+<button class="btn-info-custom w-100" id="btn-execute-insert"><i class="fa-solid fa-plus"></i> Sisipkan</button>
+</div>
+</div>
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-list-check"></i></div>
+<div><div class="card-header-title">Daftar Halaman</div><div class="card-header-desc">Klik tombol × untuk menghapus halaman</div></div>
+</div>
+<div id="page-manage-grid" class="grid-cards"></div>
+<div style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: center;">
+<button class="btn-primary-custom" id="btn-save-manager"><i class="fa-solid fa-download"></i> Simpan & Unduh PDF</button>
+<button class="btn-outline-custom" id="btn-cancel-manager"><i class="fa-solid fa-xmark"></i> Batalkan</button>
+</div>
+</div>
+</div>
+</div>
+<div id="content-tab-sign" class="tab-content">
+<div class="page-header">
+<h1 class="page-title">Tanda Tangan Digital</h1>
+<p class="page-subtitle">Tambahkan tanda tangan digital ke dokumen PDF</p>
+</div>
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-file-pdf"></i></div>
+<div><div class="card-header-title">Upload Dokumen & Tanda Tangan</div><div class="card-header-desc">Pilih file PDF dan gambar tanda tangan</div></div>
+</div>
+<div class="row g-3 mb-4">
+<div class="col-md-6">
+<div class="file-upload-box" id="signPdfUploadBox">
+<i class="fa-solid fa-file-pdf"></i>
+<div class="upload-text">Pilih File PDF</div>
+<div class="upload-hint">Dokumen yang akan ditandatangani</div>
+<input type="file" id="pdfFile" accept="application/pdf" style="display: none;">
+</div>
+<div class="file-name-display" id="signPdfFileName"><i class="fa-solid fa-file-pdf"></i><span id="signPdfFileNameText"></span></div>
+</div>
+<div class="col-md-6">
+<div class="file-upload-box" id="signImgUploadBox">
+<i class="fa-solid fa-signature"></i>
+<div class="upload-text">Pilih Gambar Tanda Tangan</div>
+<div class="upload-hint">Disarankan format PNG transparan (bisa pilih beberapa)</div>
+<input type="file" id="sigFiles" accept="image/*" multiple style="display: none;">
+</div>
+<div class="file-name-display" id="signImgFileName"><i class="fa-solid fa-image"></i><span id="signImgFileNameText"></span></div>
+</div>
+</div>
+<button class="btn-primary-custom w-100" id="btn-load-sign"><i class="fa-solid fa-wand-magic-sparkles"></i> Muat Dokumen & Atur Posisi</button>
+</div>
+<div id="workspace" style="display:none;">
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-signature"></i></div>
+<div><div class="card-header-title">Atur Posisi Tanda Tangan</div><div class="card-header-desc">Pilih tanda tangan dan tambahkan ke halaman aktif</div></div>
+</div>
+<div class="signature-toolbar" id="signature-toolbar">
+<span class="toolbar-label"><i class="fa-solid fa-signature" style="color: var(--primary);"></i> Pilih TTD:</span>
+<select id="signature-select" class="form-control-custom">
+<option value="">-- Pilih Tanda Tangan --</option>
+</select>
+<button class="btn-info-custom" id="btn-add-signature-to-page">
+<i class="fa-solid fa-plus"></i> Tambah di Halaman Ini
+</button>
+<button class="btn-secondary-custom" id="btn-copy-from-previous">
+<i class="fa-solid fa-copy"></i> Salin dari Hal. Sebelumnya
+</button>
+<button class="btn-outline-custom" id="btn-apply-to-all-pages">
+<i class="fa-solid fa-file-lines"></i> Terapkan ke Semua Halaman
+</button>
+<span class="signature-info" id="signature-info">Upload tanda tangan terlebih dahulu</span>
+</div>
+<div class="page-navigation" id="sign-page-nav" style="display:none;">
+<button class="page-nav-btn" id="sign-prev-page"><i class="fa-solid fa-chevron-left"></i> Sebelumnya</button>
+<div class="page-nav-info">Halaman <span id="sign-current-page">1</span> dari <span id="sign-total-pages">1</span></div>
+<button class="page-nav-btn" id="sign-next-page">Selanjutnya <i class="fa-solid fa-chevron-right"></i></button>
+</div>
+<div style="overflow: auto; max-height: 600px; text-align: center;">
+<div class="canvas-container" id="sign-canvas-container">
+<canvas id="pdf-canvas"></canvas>
+</div>
+</div>
+<div style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: center;">
+<button class="btn-primary-custom" id="btn-save-sign"><i class="fa-solid fa-download"></i> Tempel & Unduh PDF</button>
+<button class="btn-outline-custom" id="btn-cancel-sign"><i class="fa-solid fa-xmark"></i> Batalkan</button>
+</div>
+</div>
+</div>
+</div>
+<div id="content-tab-watermark" class="tab-content">
+<div class="page-header">
+<h1 class="page-title">Watermark</h1>
+<p class="page-subtitle">Tambahkan watermark teks atau gambar ke dokumen PDF</p>
+</div>
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-file-pdf"></i></div>
+<div><div class="card-header-title">Upload Dokumen</div><div class="card-header-desc">Pilih file PDF yang akan diberi watermark</div></div>
+</div>
+<div class="file-upload-box" id="wmUploadBox">
+<i class="fa-solid fa-cloud-arrow-up"></i>
+<div class="upload-text">Klik atau seret file PDF ke sini</div>
+<div class="upload-hint">Maksimal ukuran file: 50MB</div>
+<input type="file" id="wmPdfFile" accept="application/pdf" style="display: none;">
+</div>
+<div class="file-name-display" id="wmFileName"><i class="fa-solid fa-file-pdf"></i><span id="wmFileNameText"></span></div>
+</div>
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-sliders"></i></div>
+<div><div class="card-header-title">Konfigurasi Watermark</div><div class="card-header-desc">Atur tipe, posisi, dan tampilan watermark</div></div>
+</div>
+<div class="mb-4">
+<label class="form-label-custom">Tipe Watermark</label>
+<div class="d-flex gap-3">
+<label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;"><input type="radio" name="wmType" value="text" checked> <span>Teks</span></label>
+<label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;"><input type="radio" name="wmType" value="image"> <span>Gambar / Logo</span></label>
+</div>
+</div>
+<div id="wmTextOptions" class="mb-4">
+<div class="row g-3">
+<div class="col-md-12"><label class="form-label-custom">Teks Watermark</label><input type="text" id="wmTextValue" class="form-control-custom w-100" placeholder="ketik teks disini"></div>
+<div class="col-md-4"><label class="form-label-custom">Font</label><select id="wmFont" class="form-control-custom w-100"><option value="Helvetica">Helvetica</option><option value="TimesRoman">Times New Roman</option><option value="Courier">Courier</option></select></div>
+<div class="col-md-3"><label class="form-label-custom">Ukuran Font</label><input type="number" id="wmFontSize" class="form-control-custom w-100" value="48" min="8" max="150"></div>
+<div class="col-md-2"><label class="form-label-custom">Warna</label><input type="color" id="wmColor" value="#ff0000"></div>
+<div class="col-md-3"><label class="form-label-custom">Style</label><select id="wmStyle" class="form-control-custom w-100"><option value="normal">Normal</option><option value="bold" selected>Bold</option><option value="italic">Italic</option></select></div>
+</div>
+</div>
+<div id="wmImageOptions" class="mb-4" style="display: none;">
+<div class="row g-3">
+<div class="col-md-6"><label class="form-label-custom">Pilih Gambar</label><input type="file" id="wmImageFile" class="form-control-custom w-100" accept="image/*"></div>
+<div class="col-md-6"><label class="form-label-custom">Ukuran Gambar: <span id="imgSizeDisplay" style="color: var(--primary); font-weight: 600;">50%</span></label>
+<input type="range" id="wmImageSize" min="10" max="100" step="5" value="50">
+<div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary);"><span>Kecil (10%)</span><span>Besar (100%)</span></div>
+</div>
+</div>
+</div>
+<div class="row g-3">
+<div class="col-md-3"><label class="form-label-custom">Rotasi</label><select id="wmRotation" class="form-control-custom w-100"><option value="0" selected>0° (Normal)</option><option value="45">45° (Miring Kanan)</option><option value="-45">-45° (Miring Kiri)</option></select></div>
+<div class="col-md-3"><label class="form-label-custom">Transparansi: <span id="opacityDisplay" style="color: var(--primary); font-weight: 600;">25%</span></label>
+<input type="range" id="wmOpacity" min="0.05" max="1.0" step="0.05" value="0.25">
+<div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary);"><span>Samar</span><span>Solid</span></div>
+</div>
+<div class="col-md-3"><label class="form-label-custom">Posisi</label><select id="wmPosition" class="form-control-custom w-100"><option value="center" selected>Tengah</option><option value="top">Atas</option><option value="bottom">Bawah</option></select></div>
+<div class="col-md-3"><label class="form-label-custom">Layer</label><select id="wmLayer" class="form-control-custom w-100"><option value="under" selected>Di Bawah Teks</option><option value="over">Di Atas Teks</option></select></div>
+</div>
+<div class="mt-4">
+<label class="form-label-custom">Halaman yang Diberi Watermark</label>
+<div class="wm-range-options">
+<div class="wm-range-option active" id="wm-option-all" onclick="selectWmRange('all')">
+<input type="radio" name="wmRangeType" value="all" checked id="wm-range-all">
+<label for="wm-range-all"><i class="fa-solid fa-file-lines" style="margin-right: 0.5rem; color: var(--primary);"></i>Semua Halaman</label>
+</div>
+<div class="wm-range-option" id="wm-option-range" onclick="selectWmRange('range')">
+<input type="radio" name="wmRangeType" value="range" id="wm-range-range">
+<label for="wm-range-range"><i class="fa-solid fa-sliders" style="margin-right: 0.5rem; color: var(--primary);"></i>Rentang Halaman</label>
+</div>
+</div>
+<div id="wm-range-inputs" style="display: none; margin-top: 1rem;">
+<div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+<span style="font-size: 0.875rem; font-weight: 600;">Dari Halaman:</span>
+<input type="number" id="wmPageStart" class="form-control-custom" value="1" min="1" style="width: 80px;">
+<span style="font-size: 0.875rem; font-weight: 600;">sampai Halaman:</span>
+<input type="number" id="wmPageEnd" class="form-control-custom" value="1" min="1" style="width: 80px;">
+</div>
+<div class="form-text text-muted small mt-1">Kosongkan untuk menggunakan semua halaman jika tidak yakin.</div>
+</div>
+</div>
+<div style="display: flex; gap: 1rem; margin-top: 2rem;">
+<button class="btn-outline-custom flex-fill" id="btn-preview-watermark"><i class="fa-solid fa-eye"></i> Pratinjau</button>
+<button class="btn-primary-custom flex-fill" id="btn-execute-watermark"><i class="fa-solid fa-download"></i> Terapkan & Unduh</button>
+<button class="btn-outline-custom flex-fill" id="btn-cancel-watermark"><i class="fa-solid fa-xmark"></i> Batalkan</button>
+</div>
+</div>
+<div id="wm-preview-section" style="display: none;">
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-eye"></i></div>
+<div><div class="card-header-title">Pratinjau Watermark</div><div class="card-header-desc">Lihat hasil watermark di setiap halaman</div></div>
+</div>
+<div class="page-navigation" id="wm-page-nav" style="display:none;">
+<button class="page-nav-btn" id="wm-prev-page"><i class="fa-solid fa-chevron-left"></i> Sebelumnya</button>
+<div class="page-nav-info">Halaman <span id="wm-current-page">1</span> dari <span id="wm-total-pages">1</span></div>
+<button class="page-nav-btn" id="wm-next-page">Selanjutnya <i class="fa-solid fa-chevron-right"></i></button>
+</div>
+<div style="overflow: auto; max-height: 600px; text-align: center;">
+<div class="canvas-container" id="wm-canvas-container"><canvas id="wm-preview-canvas"></canvas></div>
+</div>
+</div>
+</div>
+</div>
+<div id="content-tab-merge" class="tab-content">
+<div class="page-header">
+<h1 class="page-title">Gabung PDF</h1>
+<p class="page-subtitle">Gabungkan beberapa file PDF menjadi satu dokumen</p>
+</div>
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-file-pdf"></i></div>
+<div><div class="card-header-title">Upload File PDF</div><div class="card-header-desc">Pilih beberapa file PDF yang ingin digabung</div></div>
+</div>
+<div class="file-upload-box" id="mergeUploadBox">
+<i class="fa-solid fa-cloud-arrow-up"></i>
+<div class="upload-text">Klik atau seret file PDF ke sini</div>
+<div class="upload-hint">Pilih beberapa file sekaligus</div>
+<input type="file" id="mergeFiles" accept="application/pdf" multiple style="display: none;">
+</div>
+<div class="file-name-display" id="mergeFileName"><i class="fa-solid fa-file-pdf"></i><span id="mergeFileNameText"></span></div>
+</div>
+<div id="merge-preview-section" style="display: none;">
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-grip"></i></div>
+<div><div class="card-header-title">Urutan Dokumen</div><div class="card-header-desc">Seret kartu untuk mengubah urutan</div></div>
+</div>
+<div id="merge-file-grid" class="grid-cards"></div>
+<div style="margin-top: 1.5rem; text-align: center; display: flex; gap: 1rem; justify-content: center;">
+<button class="btn-primary-custom" id="btn-execute-merge" style="display: none;"><i class="fa-solid fa-object-merge"></i> Gabungkan & Unduh PDF</button>
+<button class="btn-outline-custom" id="btn-cancel-merge" style="display: none;"><i class="fa-solid fa-xmark"></i> Batalkan</button>
+</div>
+</div>
+</div>
+</div>
+<div id="content-tab-split" class="tab-content">
+<div class="page-header">
+<h1 class="page-title">Split PDF</h1>
+<p class="page-subtitle">Pisahkan halaman tertentu dari dokumen PDF menjadi file baru</p>
+</div>
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-file-pdf"></i></div>
+<div><div class="card-header-title">Upload Dokumen</div><div class="card-header-desc">Pilih file PDF yang ingin dipisah</div></div>
+</div>
+<div class="file-upload-box" id="splitUploadBox">
+<i class="fa-solid fa-cloud-arrow-up"></i>
+<div class="upload-text">Klik atau seret file PDF ke sini</div>
+<div class="upload-hint">Maksimal ukuran file: 50MB</div>
+<input type="file" id="splitPdfFile" accept="application/pdf" style="display: none;">
+</div>
+<div class="file-name-display" id="splitFileName"><i class="fa-solid fa-file-pdf"></i><span id="splitFileNameText"></span></div>
+</div>
+<div id="split-workspace" style="display:none;">
+<div class="content-card">
+<div class="card-header-custom">
+<div class="card-header-icon"><i class="fa-solid fa-scissors"></i></div>
+<div><div class="card-header-title">Pilih Halaman untuk Diekstrak</div><div class="card-header-desc">Klik thumbnail halaman untuk memilih/membatalkan pilihan</div></div>
+</div>
+<div class="split-info-box">
+<i class="fa-solid fa-circle-info"></i>
+<div><strong>Total Halaman:</strong> <span id="splitTotalPages">0</span> halaman</div>
+</div>
+<div class="split-selection-summary">
+<div class="summary-text">
+<i class="fa-solid fa-check-circle" style="margin-right: 0.5rem;"></i>
+Halaman Terpilih: <span id="splitSelectedCount">0</span> dari <span id="splitTotalCount">0</span>
+</div>
+<div class="d-flex gap-2">
+<button class="btn-secondary-custom" id="btn-select-all" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+<i class="fa-solid fa-check-double"></i> Pilih Semua
+</button>
+<button class="btn-secondary-custom" id="btn-deselect-all" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+<i class="fa-solid fa-xmark"></i> Batal Pilih
+</button>
+</div>
+</div>
+<div id="split-page-grid" class="split-page-grid"></div>
+<div style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: center;">
+<button class="btn-primary-custom" id="btn-execute-split"><i class="fa-solid fa-download"></i> Ekstrak & Unduh PDF</button>
+<button class="btn-outline-custom" id="btn-cancel-split"><i class="fa-solid fa-xmark"></i> Batalkan</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<div id="custom-popup-overlay" class="popup-overlay">
+<div class="popup-box">
+<div id="popup-icon-container" style="font-size: 3rem; margin-bottom: 1rem;"></div>
+<h4 id="popup-title" style="font-weight: 700; margin-bottom: 0.5rem;"></h4>
+<p id="popup-message" style="color: var(--text-secondary); margin-bottom: 1.5rem;"></p>
+<div id="popup-btn-container" style="display: flex; gap: 0.75rem; justify-content: center;"></div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script>
+let pdfArrayBuffer = null, pdfDoc = null, scale = 1.5;
+let selectedMergeFiles = [], draggedIndex = null;
+let editPdfArrayBuffer = null, editPdfDoc = null, actionHistory = [];
+let currentStrikeColor = '#dc3545', activeTextBox = null, isDrawing = false, startX = 0, startY = 0;
+let managePdfArrayBuffer = null;
+let splitPdfArrayBuffer = null, splitPdfDoc = null, splitTotalPages = 0;
+let editCurrentPageIndex = 0;
+let editTotalPages = 0;
+let editPageEdits = {};
+let signCurrentPageIndex = 0;
+let signTotalPages = 0;
+let signPageSignatures = {};
+let signaturesList = [];
+let wmCurrentPreviewPage = 0;
+let wmTotalPreviewPages = 0;
+let wmPreviewPdfBytes = null;
+let strikeActions = [];
+
+const CONTAINER_PADDING = 16;
+const ELEMENT_PADDING = 4;
+
+// ============================================================
+// ⚙️ KONSTANTA KALIBRASI - UBAH NILAI INI SESUAI KEBUTUHAN
+// ============================================================
+
+// Kalibrasi untuk TEKS (Tambah Teks)
+// TEXT_OFFSET_X: positif = geser KANAN, negatif = geser KIRI
+// TEXT_OFFSET_Y: positif = geser BAWAH di PDF, negatif = geser ATAS di PDF
+const TEXT_OFFSET_X = 0;   // Geser horizontal teks (default 0)
+const TEXT_OFFSET_Y = -5;  // Geser vertikal teks (negatif = ke atas, karena teks turun)
+
+// Kalibrasi untuk CORETAN
+// STRIKE_OFFSET_X: positif = geser KANAN, negatif = geser KIRI
+// STRIKE_OFFSET_Y: positif = geser BAWAH di PDF, negatif = geser ATAS di PDF
+const STRIKE_OFFSET_X = -10;  // Geser kiri 3 unit PDF
+const STRIKE_OFFSET_Y = 11;  // Geser atas 12 unit PDF
+
+// ============================================================
+
+function rgbToHex(rgb) {
+    if (!rgb) return '#000000';
+    if (rgb.startsWith('#')) return rgb;
+    const match = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]).toString(16).padStart(2, '0');
+        const g = parseInt(match[2]).toString(16).padStart(2, '0');
+        const b = parseInt(match[3]).toString(16).padStart(2, '0');
+        return `#${r}${g}${b}`;
+    }
+    return '#000000';
+}
+
+function getContainerPadding() {
+    const container = document.getElementById('edit-canvas-container');
+    const style = window.getComputedStyle(container);
+    return {
+        paddingLeft: parseFloat(style.paddingLeft) || 0,
+        paddingTop: parseFloat(style.paddingTop) || 0,
+        paddingRight: parseFloat(style.paddingRight) || 0,
+        paddingBottom: parseFloat(style.paddingBottom) || 0
+    };
+}
+
+function hexToRgbNormalized(hex) {
+let c = hex.replace('#', ''); if (c.length === 3) c = c.split('').map(x => x + x).join('');
+const num = parseInt(c, 16); return { r: ((num >> 16) & 255) / 255, g: ((num >> 8) & 255) / 255, b: (num & 255) / 255 };
+}
+
+window.addEventListener('load', function() {
+if (typeof pdfjsLib === 'undefined' || typeof PDFLib === 'undefined') {
+console.error("Library PDF gagal dimuat!");
+alert("Gagal memuat library pemroses PDF. Harap periksa koneksi internet Anda.");
+return;
+}
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+
+const fileUploadMappings = [
+{ box: 'editUploadBox', input: 'editPdfFile', display: 'editFileName', text: 'editFileNameText' },
+{ box: 'managerUploadBox', input: 'managePdfFile', display: 'managerFileName', text: 'managerFileNameText' },
+{ box: 'signPdfUploadBox', input: 'pdfFile', display: 'signPdfFileName', text: 'signPdfFileNameText' },
+{ box: 'signImgUploadBox', input: 'sigFiles', display: 'signImgFileName', text: 'signImgFileNameText', multiple: true },
+{ box: 'wmUploadBox', input: 'wmPdfFile', display: 'wmFileName', text: 'wmFileNameText' },
+{ box: 'mergeUploadBox', input: 'mergeFiles', display: 'mergeFileName', text: 'mergeFileNameText', multiple: true },
+{ box: 'splitUploadBox', input: 'splitPdfFile', display: 'splitFileName', text: 'splitFileNameText' }
+];
+
+fileUploadMappings.forEach(mapping => {
+const box = document.getElementById(mapping.box);
+const input = document.getElementById(mapping.input);
+const display = document.getElementById(mapping.display);
+const text = document.getElementById(mapping.text);
+if (box && input) {
+box.addEventListener('click', function() { input.click(); });
+input.addEventListener('change', function() {
+if (this.files && this.files.length > 0) {
+text.textContent = mapping.multiple ? `${this.files.length} file dipilih` : this.files[0].name;
+display.classList.add('show');
+if (mapping.box === 'editUploadBox') {
+setTimeout(() => loadEditPreview(), 300);
+} else if (mapping.box === 'managerUploadBox') {
+setTimeout(() => loadPageManager(), 300);
+} else if (mapping.box === 'splitUploadBox') {
+setTimeout(() => loadSplitPreview(), 300);
+}
+} else { display.classList.remove('show'); }
+});
+}
+});
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+btn.addEventListener('click', function() { switchTab(this.getAttribute('data-tab')); });
+});
+
+document.addEventListener('click', function(e) {
+if (!e.target.closest('.draggable-text-box') && !e.target.closest('#btn-add-text') && !e.target.closest('.toolbar') && !e.target.closest('.signature-toolbar')) {
+document.querySelectorAll('.draggable-text-box').forEach(b => b.classList.remove('active-focus'));
+activeTextBox = null;
+}
+if (!e.target.closest('.draggable-img')) {
+document.querySelectorAll('.draggable-img').forEach(b => b.classList.remove('active-focus'));
+}
+});
+
+document.getElementById('btn-add-text').addEventListener('click', addTextBox);
+document.getElementById('globalFontSize').addEventListener('change', updateSelectedTextProperties);
+document.getElementById('globalTextColor').addEventListener('change', updateSelectedTextProperties);
+document.getElementById('globalStrikeColor').addEventListener('change', function() { currentStrikeColor = this.value; });
+document.getElementById('btn-undo').addEventListener('click', undoLastAction);
+document.getElementById('btn-reset-edits').addEventListener('click', clearAllEdits);
+document.getElementById('btn-save-edit').addEventListener('click', processAndDownloadEditedPDF);
+document.getElementById('btn-cancel-edit').addEventListener('click', cancelEditProcess);
+document.getElementById('edit-prev-page').addEventListener('click', () => navigateEditPage(-1));
+document.getElementById('edit-next-page').addEventListener('click', () => navigateEditPage(1));
+
+document.getElementById('insertType').addEventListener('change', toggleInsertSourceInput);
+document.getElementById('btn-execute-insert').addEventListener('click', executeInsertPage);
+document.getElementById('btn-save-manager').addEventListener('click', processAndDownloadManagedPDF);
+document.getElementById('btn-cancel-manager').addEventListener('click', cancelPageManageProcess);
+
+document.getElementById('btn-load-sign').addEventListener('click', loadPreview);
+document.getElementById('btn-save-sign').addEventListener('click', processAndDownloadPDF);
+document.getElementById('btn-cancel-sign').addEventListener('click', cancelProcess);
+document.getElementById('sign-prev-page').addEventListener('click', () => navigateSignPage(-1));
+document.getElementById('sign-next-page').addEventListener('click', () => navigateSignPage(1));
+
+document.getElementById('btn-add-signature-to-page').addEventListener('click', addSignatureToCurrentPage);
+document.getElementById('btn-copy-from-previous').addEventListener('click', copyFromPreviousPage);
+document.getElementById('btn-apply-to-all-pages').addEventListener('click', applyToAllPages);
+
+document.querySelectorAll('input[name="wmType"]').forEach(radio => {
+radio.addEventListener('change', function() {
+if (this.value === 'text') {
+document.getElementById('wmTextOptions').style.display = 'block';
+document.getElementById('wmImageOptions').style.display = 'none';
+} else {
+document.getElementById('wmTextOptions').style.display = 'none';
+document.getElementById('wmImageOptions').style.display = 'block';
+}
+});
+});
+
+document.getElementById('wmOpacity').addEventListener('input', function() {
+document.getElementById('opacityDisplay').textContent = Math.round(parseFloat(this.value) * 100) + '%';
+});
+document.getElementById('wmImageSize').addEventListener('input', function() {
+document.getElementById('imgSizeDisplay').textContent = this.value + '%';
+});
+
+document.getElementById('btn-preview-watermark').addEventListener('click', previewWatermark);
+document.getElementById('btn-execute-watermark').addEventListener('click', executeWatermark);
+document.getElementById('btn-cancel-watermark').addEventListener('click', cancelWatermarkProcess);
+
+document.getElementById('wm-prev-page').addEventListener('click', () => navigateWmPreviewPage(-1));
+document.getElementById('wm-next-page').addEventListener('click', () => navigateWmPreviewPage(1));
+
+document.getElementById('mergeFiles').addEventListener('change', function() { handleMergeFilesSelect(this); });
+document.getElementById('btn-execute-merge').addEventListener('click', mergePDFs);
+document.getElementById('btn-cancel-merge').addEventListener('click', cancelMergeProcess);
+
+document.getElementById('btn-select-all').addEventListener('click', selectAllPages);
+document.getElementById('btn-deselect-all').addEventListener('click', deselectAllPages);
+document.getElementById('btn-execute-split').addEventListener('click', executeSplitPDF);
+document.getElementById('btn-cancel-split').addEventListener('click', cancelSplitProcess);
+
+console.log("SNA PDF Editor - Beta 2 siap digunakan.");
+console.log("🎯 Kalibrasi Teks:", { x: TEXT_OFFSET_X, y: TEXT_OFFSET_Y });
+console.log("🎯 Kalibrasi Coretan:", { x: STRIKE_OFFSET_X, y: STRIKE_OFFSET_Y });
+});
+
+function switchTab(tabName) {
+document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+const activeBtn = document.getElementById('btn-tab-' + tabName);
+const activeContent = document.getElementById('content-tab-' + tabName);
+if (activeBtn) activeBtn.classList.add('active');
+if (activeContent) activeContent.classList.add('active');
+}
+
+function showPopup(type, title, message, buttons = []) {
+const overlay = document.getElementById('custom-popup-overlay');
+const iconContainer = document.getElementById('popup-icon-container');
+const titleEl = document.getElementById('popup-title');
+const msgEl = document.getElementById('popup-message');
+const btnContainer = document.getElementById('popup-btn-container');
+if (titleEl) titleEl.innerText = title;
+if (msgEl) msgEl.innerText = message;
+if (btnContainer) btnContainer.innerHTML = '';
+if (type === 'loading') iconContainer.innerHTML = '<div class="spinner-border" style="width: 3rem; height: 3rem; color: var(--primary);" role="status"></div>';
+else if (type === 'success') iconContainer.innerHTML = '<i class="fa-solid fa-circle-check" style="color: var(--success);"></i>';
+else if (type === 'error') iconContainer.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: var(--primary);"></i>';
+else if (type === 'confirm') iconContainer.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color: var(--warning);"></i>';
+buttons.forEach(cfg => {
+const btn = document.createElement('button');
+btn.type = 'button'; btn.className = `btn ${cfg.class || 'btn-primary-custom'} px-4 py-2`;
+btn.innerText = cfg.text;
+btn.onclick = function() { closePopup(); if (typeof cfg.callback === 'function') setTimeout(cfg.callback, 50); };
+btnContainer.appendChild(btn);
+});
+overlay.style.display = 'flex';
+}
+
+function closePopup() { document.getElementById('custom-popup-overlay').style.display = 'none'; }
+
+function selectWmRange(type) {
+document.querySelectorAll('.wm-range-option').forEach(opt => opt.classList.remove('active'));
+document.querySelectorAll('input[name="wmRangeType"]').forEach(r => r.checked = false);
+if (type === 'all') {
+document.getElementById('wm-option-all').classList.add('active');
+document.getElementById('wm-range-all').checked = true;
+document.getElementById('wm-range-inputs').style.display = 'none';
+} else {
+document.getElementById('wm-option-range').classList.add('active');
+document.getElementById('wm-range-range').checked = true;
+document.getElementById('wm-range-inputs').style.display = 'block';
+}
+}
+
+function cancelWatermarkProcess() {
+showPopup('confirm', 'Batalkan Watermark?', 'Apakah Anda yakin ingin membatalkan dan mereset semua konfigurasi?', [
+{ text: 'Ya, Batalkan', class: 'btn-danger-custom', callback: function() {
+document.getElementById('wmPdfFile').value = '';
+document.getElementById('wmFileName').classList.remove('show');
+document.getElementById('wmTextValue').value = '';
+document.getElementById('wmFontSize').value = '48';
+document.getElementById('wmColor').value = '#ff0000';
+document.getElementById('wmStyle').value = 'bold';
+document.getElementById('wmFont').value = 'Helvetica';
+document.getElementById('wmImageFile').value = '';
+document.getElementById('wmImageSize').value = '50';
+document.getElementById('imgSizeDisplay').textContent = '50%';
+document.getElementById('wmRotation').value = '0';
+document.getElementById('wmOpacity').value = '0.25';
+document.getElementById('opacityDisplay').textContent = '25%';
+document.getElementById('wmPosition').value = 'center';
+document.getElementById('wmLayer').value = 'under';
+document.getElementById('wmPageStart').value = '1';
+document.getElementById('wmPageEnd').value = '1';
+selectWmRange('all');
+document.querySelector('input[name="wmType"][value="text"]').checked = true;
+document.getElementById('wmTextOptions').style.display = 'block';
+document.getElementById('wmImageOptions').style.display = 'none';
+document.getElementById('wm-preview-section').style.display = 'none';
+}},
+{ text: 'Lanjutkan', class: 'btn-secondary-custom', callback: null }
+]);
+}
+
+async function generateWatermarkedPdfBytes() {
+const pdfInput = document.getElementById('wmPdfFile').files[0];
+if (!pdfInput) throw new Error('Harap pilih file PDF terlebih dahulu!');
+const wmType = document.querySelector('input[name="wmType"]:checked').value;
+let imgInput = null;
+if (wmType === 'image') {
+imgInput = document.getElementById('wmImageFile').files[0];
+if (!imgInput) throw new Error('Harap pilih file gambar watermark terlebih dahulu!');
+}
+const arrayBuf = await pdfInput.arrayBuffer();
+const { PDFDocument, rgb, degrees, StandardFonts } = PDFLib;
+const pdfDocLib = await PDFDocument.load(arrayBuf);
+const pages = pdfDocLib.getPages();
+const rangeType = document.querySelector('input[name="wmRangeType"]:checked').value;
+let pStart = 1, pEnd = pages.length;
+if (rangeType === 'range') {
+pStart = parseInt(document.getElementById('wmPageStart').value) || 1;
+pEnd = parseInt(document.getElementById('wmPageEnd').value) || pages.length;
+if (pEnd > pages.length) pEnd = pages.length;
+}
+const rotationDeg = parseInt(document.getElementById('wmRotation').value) || 0;
+let opacityVal = parseFloat(document.getElementById('wmOpacity').value);
+if (isNaN(opacityVal) || opacityVal <= 0) opacityVal = 0.25;
+if (opacityVal > 1.0) opacityVal = 1.0;
+if (opacityVal < 0.05) opacityVal = 0.05;
+const imgSizePercent = parseInt(document.getElementById('wmImageSize').value) || 50;
+const position = document.getElementById('wmPosition').value;
+const layer = document.getElementById('wmLayer').value;
+let customFont = null;
+const fontChoice = document.getElementById('wmFont').value;
+const fontStyle = document.getElementById('wmStyle').value;
+if (wmType === 'text') {
+if (fontChoice === 'TimesRoman') customFont = fontStyle === 'bold' ? await pdfDocLib.embedFont(StandardFonts.TimesRomanBold) : (fontStyle === 'italic' ? await pdfDocLib.embedFont(StandardFonts.TimesRomanItalic) : await pdfDocLib.embedFont(StandardFonts.TimesRoman));
+else if (fontChoice === 'Courier') customFont = fontStyle === 'bold' ? await pdfDocLib.embedFont(StandardFonts.CourierBold) : await pdfDocLib.embedFont(StandardFonts.Courier);
+else customFont = fontStyle === 'bold' ? await pdfDocLib.embedFont(StandardFonts.HelveticaBold) : (fontStyle === 'italic' ? await pdfDocLib.embedFont(StandardFonts.HelveticaOblique) : await pdfDocLib.embedFont(StandardFonts.Helvetica));
+}
+let embeddedImg = null;
+if (wmType === 'image') {
+const imgBytes = await imgInput.arrayBuffer();
+embeddedImg = imgInput.type === 'image/png' ? await pdfDocLib.embedPng(imgBytes) : await pdfDocLib.embedJpg(imgBytes);
+}
+const textInputElem = document.getElementById('wmTextValue');
+const textVal = textInputElem.value.trim() !== '' ? textInputElem.value.trim() : (textInputElem.placeholder || 'ketik teks disini');
+const fontSize = parseInt(document.getElementById('wmFontSize').value) || 48;
+const colorHex = document.getElementById('wmColor').value || '#ff0000';
+const col = hexToRgbNormalized(colorHex);
+const rad = (rotationDeg * Math.PI) / 180;
+const cos = Math.cos(rad);
+const sin = Math.sin(rad);
+for (let i = pStart - 1; i < pEnd; i++) {
+if (i < 0 || i >= pages.length) continue;
+const page = pages[i];
+const { width, height } = page.getSize();
+let x, y;
+if (wmType === 'text') {
+const textWidth = customFont.widthOfTextAtSize(textVal, fontSize);
+const textHeight = fontSize;
+if (position === 'center') { x = (width / 2) - (textWidth * cos - textHeight * sin) / 2; y = (height / 2) - (textWidth * sin + textHeight * cos) / 2; }
+else if (position === 'top') { x = (width - textWidth) / 2; y = height - textHeight - 50; }
+else if (position === 'bottom') { x = (width - textWidth) / 2; y = 50; }
+else { x = (width - textWidth) / 2; y = (height - textHeight) / 2; }
+const drawOptions = { x: x, y: y, size: fontSize, font: customFont, color: rgb(col.r, col.g, col.b), opacity: opacityVal, rotate: degrees(rotationDeg) };
+if (layer === 'under') page.drawText(textVal, { ...drawOptions, sublayer: true });
+else page.drawText(textVal, drawOptions);
+} else if (wmType === 'image' && embeddedImg) {
+const origDims = embeddedImg.scale(1);
+const origAspectRatio = origDims.height / origDims.width;
+const targetWidth = (width * imgSizePercent) / 100;
+let imgW = targetWidth, imgH = targetWidth * origAspectRatio;
+if (imgH > height * 0.9) { imgH = height * 0.9; imgW = imgH / origAspectRatio; }
+if (position === 'center') { x = (width / 2) - (imgW * cos - imgH * sin) / 2; y = (height / 2) - (imgW * sin + imgH * cos) / 2; }
+else if (position === 'top') { x = (width - imgW) / 2; y = height - imgH - 30; }
+else if (position === 'bottom') { x = (width - imgW) / 2; y = 30; }
+else { x = (width - imgW) / 2; y = (height - imgH) / 2; }
+const imgOptions = { x: x, y: y, width: imgW, height: imgH, opacity: opacityVal, rotate: degrees(rotationDeg) };
+if (layer === 'under') page.drawImage(embeddedImg, { ...imgOptions, sublayer: true });
+else page.drawImage(embeddedImg, imgOptions);
+}
+}
+return await pdfDocLib.save();
+}
+
+async function previewWatermark() {
+const pdfInput = document.getElementById('wmPdfFile').files[0];
+if (!pdfInput) { showPopup('error', 'Perhatian', 'Harap pilih file PDF terlebih dahulu!', [{ text: 'OK', class: 'btn-primary-custom' }]); return; }
+showPopup('loading', 'Memuat Pratinjau', 'Sedang membuat preview dengan watermark...', []);
+try {
+await new Promise(resolve => setTimeout(resolve, 100));
+wmPreviewPdfBytes = await generateWatermarkedPdfBytes();
+const loadingTask = pdfjsLib.getDocument({ data: wmPreviewPdfBytes });
+const previewDoc = await loadingTask.promise;
+wmTotalPreviewPages = previewDoc.numPages;
+wmCurrentPreviewPage = 0;
+if (wmTotalPreviewPages > 1) {
+document.getElementById('wm-page-nav').style.display = 'flex';
+document.getElementById('wm-total-pages').textContent = wmTotalPreviewPages;
+} else {
+document.getElementById('wm-page-nav').style.display = 'none';
+}
+await renderWmPreviewPage(wmCurrentPreviewPage, previewDoc);
+document.getElementById('wm-preview-section').style.display = 'block';
+closePopup();
+} catch (err) { closePopup(); showPopup('error', 'Gagal Pratinjau', 'Terjadi kesalahan: ' + err.message, [{ text: 'OK', class: 'btn-primary-custom' }]); }
+}
+
+async function renderWmPreviewPage(pageIndex, previewDoc = null) {
+if (!previewDoc) {
+const loadingTask = pdfjsLib.getDocument({ data: wmPreviewPdfBytes });
+previewDoc = await loadingTask.promise;
+}
+const page = await previewDoc.getPage(pageIndex + 1);
+const viewport = page.getViewport({ scale: scale });
+const canvas = document.getElementById('wm-preview-canvas');
+const context = canvas.getContext('2d');
+canvas.height = viewport.height; canvas.width = viewport.width;
+await page.render({ canvasContext: context, viewport: viewport }).promise;
+document.getElementById('wm-current-page').textContent = pageIndex + 1;
+document.getElementById('wm-prev-page').disabled = pageIndex === 0;
+document.getElementById('wm-next-page').disabled = pageIndex === wmTotalPreviewPages - 1;
+}
+
+function navigateWmPreviewPage(direction) {
+const newPage = wmCurrentPreviewPage + direction;
+if (newPage < 0 || newPage >= wmTotalPreviewPages) return;
+wmCurrentPreviewPage = newPage;
+renderWmPreviewPage(wmCurrentPreviewPage);
+}
+
+async function executeWatermark() {
+try {
+showPopup('loading', 'Memproses Watermark', 'Menyiapkan file PDF...', []);
+await new Promise(resolve => setTimeout(resolve, 100));
+const modifiedBytes = await generateWatermarkedPdfBytes();
+const blob = new Blob([modifiedBytes], { type: 'application/pdf' });
+const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'PDF_Watermark.pdf'; link.click();
+closePopup();
+showPopup('success', 'Berhasil!', 'Dokumen PDF berhasil diunduh dengan watermark.', [{ text: 'OK', class: 'btn-primary-custom' }]);
+} catch (err) { closePopup(); showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + err.message, [{ text: 'OK', class: 'btn-primary-custom' }]); }
+}
+
+async function loadEditPreview() {
+const pdfInput = document.getElementById('editPdfFile').files[0];
+if (!pdfInput) { showPopup('error', 'Perhatian', 'Harap pilih file PDF terlebih dahulu!', [{ text: 'OK', class: 'btn-primary-custom' }]); return; }
+showPopup('loading', 'Memuat Dokumen', 'Mohon tunggu sebentar...', []);
+try {
+await new Promise(resolve => setTimeout(resolve, 100));
+editPdfArrayBuffer = await pdfInput.arrayBuffer();
+const loadingTask = pdfjsLib.getDocument({ data: editPdfArrayBuffer });
+editPdfDoc = await loadingTask.promise;
+editTotalPages = editPdfDoc.numPages;
+editCurrentPageIndex = 0;
+editPageEdits = {};
+for (let i = 0; i < editTotalPages; i++) {
+editPageEdits[i] = { strikes: [], textBoxesData: [] };
+}
+currentStrikeColor = document.getElementById('globalStrikeColor').value || '#dc3545';
+if (editTotalPages > 1) {
+document.getElementById('edit-page-nav').style.display = 'flex';
+document.getElementById('edit-total-pages').textContent = editTotalPages;
+} else {
+document.getElementById('edit-page-nav').style.display = 'none';
+}
+await renderEditPage(editCurrentPageIndex);
+document.getElementById('edit-workspace').style.display = 'block';
+closePopup();
+} catch (err) { closePopup(); showPopup('error', 'Gagal Memuat', 'Terjadi kesalahan: ' + err.message, [{ text: 'OK', class: 'btn-primary-custom' }]); }
+}
+
+async function renderEditPage(pageIndex) {
+const page = await editPdfDoc.getPage(pageIndex + 1);
+const viewport = page.getViewport({ scale: scale });
+const canvas = document.getElementById('edit-pdf-canvas');
+const context = canvas.getContext('2d');
+canvas.height = viewport.height; canvas.width = viewport.width;
+const strikeCanvas = document.getElementById('strike-canvas');
+strikeCanvas.height = viewport.height; strikeCanvas.width = viewport.width;
+await page.render({ canvasContext: context, viewport: viewport }).promise;
+document.getElementById('edit-current-page').textContent = pageIndex + 1;
+document.getElementById('edit-prev-page').disabled = pageIndex === 0;
+document.getElementById('edit-next-page').disabled = pageIndex === editTotalPages - 1;
+document.querySelectorAll('.draggable-text-box').forEach(el => el.remove());
+const pageData = editPageEdits[pageIndex];
+if (pageData && pageData.textBoxesData) {
+pageData.textBoxesData.forEach(tbData => {
+recreateTextBox(tbData);
+});
+}
+initStrikeDrawing(strikeCanvas);
+redrawStrikesForPage(pageIndex);
+editCurrentCanvas = canvas;
+}
+
+function navigateEditPage(direction) {
+const newPage = editCurrentPageIndex + direction;
+if (newPage < 0 || newPage >= editTotalPages) return;
+saveCurrentPageState();
+editCurrentPageIndex = newPage;
+renderEditPage(editCurrentPageIndex);
+}
+
+function saveCurrentPageState() {
+    editPageEdits[editCurrentPageIndex].strikes = [...strikeActions];
+    const textBoxesData = [];
+    document.querySelectorAll('.draggable-text-box').forEach(box => {
+        const textarea = box.querySelector('textarea');
+        const color = textarea.style.color || '#dc3545';
+        textBoxesData.push({
+            left: box.style.left,
+            top: box.style.top,
+            width: box.style.width,
+            height: box.style.height,
+            rotation: box.dataset.rotation || '0',
+            text: textarea.value,
+            fontSize: textarea.style.fontSize,
+            color: color
+        });
+    });
+    editPageEdits[editCurrentPageIndex].textBoxesData = textBoxesData;
+}
+
+function redrawStrikesForPage(pageIndex) {
+const canvas = document.getElementById('strike-canvas');
+const ctx = canvas.getContext('2d');
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+const pageData = editPageEdits[pageIndex];
+if (pageData && pageData.strikes) {
+pageData.strikes.forEach(action => {
+ctx.strokeStyle = action.color; ctx.lineWidth = 3; ctx.beginPath();
+ctx.moveTo(action.x1, action.y); ctx.lineTo(action.x2, action.y); ctx.stroke();
+});
+}
+strikeActions = pageData ? [...pageData.strikes] : [];
+}
+
+function recreateTextBox(data) {
+const container = document.getElementById('edit-canvas-container');
+const div = document.createElement('div');
+div.className = 'draggable-text-box';
+div.style.left = data.left; div.style.top = data.top;
+div.style.width = data.width; div.style.height = data.height;
+div.dataset.rotation = data.rotation;
+const textarea = document.createElement('textarea');
+textarea.value = data.text;
+textarea.style.fontSize = data.fontSize;
+const colorHex = rgbToHex(data.color || '#dc3545');
+textarea.style.color = colorHex;
+textarea.onfocus = function() {
+document.querySelectorAll('.draggable-text-box').forEach(b => b.classList.remove('active-focus'));
+div.classList.add('active-focus'); activeTextBox = div;
+document.getElementById('globalFontSize').value = parseInt(textarea.style.fontSize) || 14;
+document.getElementById('globalTextColor').value = textarea.style.color || '#dc3545';
+};
+const deleteBtn = document.createElement('button');
+deleteBtn.type = 'button'; deleteBtn.className = 'text-delete-btn'; deleteBtn.innerHTML = '×';
+deleteBtn.onclick = function(e) { e.stopPropagation(); div.remove(); activeTextBox = null; };
+const resizer = document.createElement('div'); resizer.className = 'text-resizer-se';
+const rotateHandle = document.createElement('div'); rotateHandle.className = 'text-rotate-handle';
+div.appendChild(deleteBtn); div.appendChild(textarea);
+div.appendChild(resizer); div.appendChild(rotateHandle);
+container.appendChild(div);
+makeTextInteractive(div, resizer, rotateHandle, textarea);
+}
+
+function initStrikeDrawing(canvas) {
+    const ctx = canvas.getContext('2d');
+    
+    function getCanvasScale() {
+        const rect = canvas.getBoundingClientRect();
+        return {
+            scaleX: canvas.width / rect.width,
+            scaleY: canvas.height / rect.height
+        };
+    }
+    
+    canvas.onmousedown = function(e) {
+        if (e.target !== canvas) return;
+        document.querySelectorAll('.draggable-text-box').forEach(b => b.classList.remove('active-focus'));
+        activeTextBox = null; isDrawing = true;
+        const rect = canvas.getBoundingClientRect();
+        const scale = getCanvasScale();
+        startX = (e.clientX - rect.left) * scale.scaleX;
+        startY = (e.clientY - rect.top) * scale.scaleY;
+    };
+    
+    canvas.onmousemove = function(e) {
+        if (!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const scale = getCanvasScale();
+        const currentX = (e.clientX - rect.left) * scale.scaleX;
+        const currentY = (e.clientY - rect.top) * scale.scaleY;
+        redrawStrikesForPage(editCurrentPageIndex);
+        ctx.strokeStyle = currentStrikeColor; ctx.lineWidth = 3; ctx.beginPath();
+        let midY = (startY + currentY) / 2;
+        ctx.moveTo(Math.min(startX, currentX), midY); ctx.lineTo(Math.max(startX, currentX), midY); ctx.stroke();
+    };
+    
+    canvas.onmouseup = function(e) {
+        if (!isDrawing) return; isDrawing = false;
+        const rect = canvas.getBoundingClientRect();
+        const scale = getCanvasScale();
+        const endX = (e.clientX - rect.left) * scale.scaleX;
+        const endY = (e.clientY - rect.top) * scale.scaleY;
+        let midY = (startY + endY) / 2;
+        const strike = { x1: Math.min(startX, endX), x2: Math.max(startX, endX), y: midY, color: currentStrikeColor };
+        strikeActions.push(strike);
+        if (!editPageEdits[editCurrentPageIndex]) editPageEdits[editCurrentPageIndex] = { strikes: [], textBoxesData: [] };
+        editPageEdits[editCurrentPageIndex].strikes.push(strike);
+        actionHistory.push({ type: 'strike', pageIndex: editCurrentPageIndex });
+    };
+    
+    canvas.onmouseleave = function() { if (isDrawing) { isDrawing = false; redrawStrikesForPage(editCurrentPageIndex); } };
+}
+
+function addTextBox() {
+const container = document.getElementById('edit-canvas-container');
+if (!container) return;
+document.querySelectorAll('.draggable-text-box').forEach(b => b.classList.remove('active-focus'));
+const div = document.createElement('div');
+div.className = 'draggable-text-box active-focus';
+div.style.left = '60px'; div.style.top = '60px'; div.style.width = '180px'; div.style.height = '45px'; div.dataset.rotation = '0';
+const textarea = document.createElement('textarea');
+textarea.placeholder = 'Ketik teks...';
+const currentSize = document.getElementById('globalFontSize').value;
+const currentColor = document.getElementById('globalTextColor').value;
+textarea.style.fontSize = currentSize + 'px'; textarea.style.color = currentColor;
+textarea.onfocus = function() {
+document.querySelectorAll('.draggable-text-box').forEach(b => b.classList.remove('active-focus'));
+div.classList.add('active-focus'); activeTextBox = div;
+document.getElementById('globalFontSize').value = parseInt(textarea.style.fontSize) || 14;
+document.getElementById('globalTextColor').value = textarea.style.color || '#dc3545';
+};
+const deleteBtn = document.createElement('button'); deleteBtn.type = 'button'; deleteBtn.className = 'text-delete-btn'; deleteBtn.innerHTML = '×';
+deleteBtn.onclick = function(e) { e.stopPropagation(); div.remove(); activeTextBox = null; };
+const resizer = document.createElement('div'); resizer.className = 'text-resizer-se';
+const rotateHandle = document.createElement('div'); rotateHandle.className = 'text-rotate-handle';
+div.appendChild(deleteBtn); div.appendChild(textarea); div.appendChild(resizer); div.appendChild(rotateHandle);
+container.appendChild(div); activeTextBox = div;
+actionHistory.push({ type: 'text', pageIndex: editCurrentPageIndex });
+makeTextInteractive(div, resizer, rotateHandle, textarea); textarea.focus();
+}
+
+function updateSelectedTextProperties() {
+if (activeTextBox) {
+const textarea = activeTextBox.querySelector('textarea');
+const newSize = document.getElementById('globalFontSize').value;
+const newColor = document.getElementById('globalTextColor').value;
+if (textarea) { textarea.style.fontSize = newSize + 'px'; textarea.style.color = newColor; }
+}
+}
+
+function makeTextInteractive(elmnt, resizer, rotator, textarea) {
+let startX, startY, startLeft, startTop;
+elmnt.onmousedown = function(e) {
+document.querySelectorAll('.draggable-text-box').forEach(b => b.classList.remove('active-focus'));
+elmnt.classList.add('active-focus'); activeTextBox = elmnt;
+if (e.target.tagName === 'TEXTAREA' || e.target === resizer || e.target === rotator || e.target.tagName === 'BUTTON') return;
+e.preventDefault(); startX = e.clientX; startY = e.clientY; startLeft = elmnt.offsetLeft; startTop = elmnt.offsetTop;
+document.onmouseup = closeDragElement; document.onmousemove = elementDrag;
+};
+function elementDrag(e) { e.preventDefault(); elmnt.style.left = (startLeft + e.clientX - startX) + "px"; elmnt.style.top = (startTop + e.clientY - startY) + "px"; }
+function closeDragElement() { document.onmouseup = null; document.onmousemove = null; }
+resizer.onmousedown = function(e) {
+e.stopPropagation(); e.preventDefault();
+const startWidth = elmnt.offsetWidth, startHeight = elmnt.offsetHeight, startMouseX = e.clientX, startMouseY = e.clientY;
+document.onmouseup = closeResizeElement; document.onmousemove = elementResize;
+function elementResize(e) {
+e.preventDefault();
+const newWidth = startWidth + (e.clientX - startMouseX), newHeight = startHeight + (e.clientY - startMouseY);
+if (newWidth > 60) elmnt.style.width = newWidth + "px";
+if (newHeight > 25) elmnt.style.height = newHeight + "px";
+}
+function closeResizeElement() { document.onmouseup = null; document.onmousemove = null; }
+};
+rotator.onmousedown = function(e) {
+e.stopPropagation(); e.preventDefault();
+const rect = elmnt.getBoundingClientRect();
+const centerX = rect.left + rect.width / 2, centerY = rect.top + rect.height / 2;
+document.onmouseup = closeRotateElement;
+document.onmousemove = function(moveEvent) {
+moveEvent.preventDefault();
+const radians = Math.atan2(moveEvent.clientY - centerY, moveEvent.clientX - centerX);
+let degrees = (radians * (180 / Math.PI)) + 90;
+if (degrees < 0) degrees += 360;
+elmnt.dataset.rotation = Math.round(degrees);
+elmnt.style.transform = `rotate(${Math.round(degrees)}deg)`;
+};
+};
+function closeRotateElement() { document.onmouseup = null; document.onmousemove = null; }
+}
+
+function undoLastAction() {
+if (actionHistory.length > 0) {
+const lastAction = actionHistory.pop();
+if (lastAction.type === 'strike') {
+const pageData = editPageEdits[lastAction.pageIndex];
+if (pageData && pageData.strikes.length > 0) {
+pageData.strikes.pop();
+if (lastAction.pageIndex === editCurrentPageIndex) {
+redrawStrikesForPage(editCurrentPageIndex);
+}
+}
+} else if (lastAction.type === 'text') {
+const textBoxes = document.querySelectorAll('.draggable-text-box');
+if (textBoxes.length > 0) {
+textBoxes[textBoxes.length - 1].remove();
+}
+const pageData = editPageEdits[lastAction.pageIndex];
+if (pageData && pageData.textBoxesData.length > 0) {
+pageData.textBoxesData.pop();
+}
+}
+}
+}
+function clearAllEdits() {
+for (let i = 0; i < editTotalPages; i++) {
+editPageEdits[i] = { strikes: [], textBoxesData: [] };
+}
+actionHistory = [];
+redrawStrikesForPage(editCurrentPageIndex);
+document.querySelectorAll('.draggable-text-box').forEach(el => el.remove());
+}
+
+// ===== PERBAIKAN FINAL: Proses download dengan kalibrasi TEKS =====
+async function processAndDownloadEditedPDF() {
+    saveCurrentPageState();
+    
+    let hasEdits = false;
+    for (let i = 0; i < editTotalPages; i++) {
+        const pageData = editPageEdits[i];
+        if (pageData && (pageData.strikes.length > 0 || pageData.textBoxesData.length > 0)) {
+            hasEdits = true;
+            break;
+        }
+    }
+    
+    if (!hasEdits) { 
+        showPopup('error', 'Perhatian', 'Belum ada coretan atau teks yang ditambahkan!', [{ text: 'OK', class: 'btn-primary-custom' }]); 
+        return; 
+    }
+    
+    showPopup('loading', 'Memproses PDF', 'Menyimpan teks & coretan dari semua halaman...', []);
+    
+    try {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        const { PDFDocument, rgb, degrees } = PDFLib;
+        const pdfDocLib = await PDFDocument.load(editPdfArrayBuffer);
+        const pages = pdfDocLib.getPages();
+        
+        const canvas = document.getElementById('edit-pdf-canvas');
+        const container = document.getElementById('edit-canvas-container');
+        
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        
+        const containerStyle = window.getComputedStyle(container);
+        const paddingLeft = parseFloat(containerStyle.paddingLeft) || 0;
+        const paddingTop = parseFloat(containerStyle.paddingTop) || 0;
+        
+        console.log('=== DIMENSI REFERENSI ===');
+        console.log('Canvas internal (width x height):', canvasWidth, 'x', canvasHeight);
+        console.log('Container padding:', { paddingLeft, paddingTop });
+        console.log('🎯 Text offset calibration:', { x: TEXT_OFFSET_X, y: TEXT_OFFSET_Y });
+        console.log('🎯 Strike offset calibration:', { x: STRIKE_OFFSET_X, y: STRIKE_OFFSET_Y });
+        
+        for (let pageIndex = 0; pageIndex < pages.length; pageIndex++) {
+            const page = pages[pageIndex];
+            const { width: pdfWidth, height: pdfHeight } = page.getSize();
+            
+            console.log(`\n=== PAGE ${pageIndex} ===`);
+            console.log('PDF size:', { pdfWidth, pdfHeight });
+            
+            const pageData = editPageEdits[pageIndex];
+            if (!pageData) continue;
+            
+            // ===== PROSES CORETAN =====
+            if (pageData.strikes && pageData.strikes.length > 0) {
+                console.log(`Processing ${pageData.strikes.length} strikes`);
+                pageData.strikes.forEach((action, idx) => {
+                    let x1Pdf = (action.x1 / canvasWidth) * pdfWidth;
+                    let x2Pdf = (action.x2 / canvasWidth) * pdfWidth;
+                    let yPdf = pdfHeight - ((action.y / canvasHeight) * pdfHeight);
+                    
+                    // Terapkan offset kalibrasi untuk coretan
+                    x1Pdf += STRIKE_OFFSET_X;
+                    x2Pdf += STRIKE_OFFSET_X;
+                    yPdf += STRIKE_OFFSET_Y;
+                    
+                    const colorHex = rgbToHex(action.color);
+                    const c = hexToRgbNormalized(colorHex);
+                    
+                    console.log(`Strike ${idx}: canvas(${action.x1.toFixed(1)}, ${action.y.toFixed(1)}) -> PDF(${x1Pdf.toFixed(2)}, ${yPdf.toFixed(2)})`);
+                    
+                    page.drawLine({ 
+                        start: { x: x1Pdf, y: yPdf }, 
+                        end: { x: x2Pdf, y: yPdf }, 
+                        thickness: 2.5, 
+                        color: rgb(c.r, c.g, c.b),
+                        opacity: 0.85
+                    });
+                });
+            }
+            
+            // ===== PROSES TEKS DENGAN KALIBRASI =====
+            if (pageData.textBoxesData && pageData.textBoxesData.length > 0) {
+                console.log(`Processing ${pageData.textBoxesData.length} text boxes`);
+                pageData.textBoxesData.forEach((tbData, idx) => {
+                    const textValue = tbData.text.trim();
+                    if (!textValue) return;
+                    
+                    const leftPx = parseFloat(tbData.left) || 0;
+                    const topPx = parseFloat(tbData.top) || 0;
+                    
+                    const leftOnCanvas = leftPx - paddingLeft;
+                    const topOnCanvas = topPx - paddingTop;
+                    
+                    const textLeftOnCanvas = leftOnCanvas + 4;
+                    const textTopOnCanvas = topOnCanvas + 4;
+                    
+                    // Scale ke koordinat PDF
+                    let xPdf = (textLeftOnCanvas / canvasWidth) * pdfWidth;
+                    const yPdfFromTop = (textTopOnCanvas / canvasHeight) * pdfHeight;
+                    let yPdf = pdfHeight - yPdfFromTop;
+                    
+                    // ===== TERAPKAN OFFSET KALIBRASI TEKS =====
+                    xPdf += TEXT_OFFSET_X;
+                    yPdf += TEXT_OFFSET_Y;
+                    
+                    const fontSizePx = parseFloat(tbData.fontSize) || 14;
+                    const fontPdfSize = (fontSizePx / canvasHeight) * pdfHeight;
+                    
+                    const colorHex = rgbToHex(tbData.color || '#dc3545');
+                    const c = hexToRgbNormalized(colorHex);
+                    
+                    const rotationAngle = parseInt(tbData.rotation || '0');
+                    const baselineOffset = fontPdfSize * 0.75;
+                    
+                    console.log(`Text ${idx}: "${textValue}"`);
+                    console.log(`  Before offset: (${xPdf.toFixed(2)}, ${yPdf.toFixed(2)})`);
+                    console.log(`  After offset: (${(xPdf + TEXT_OFFSET_X).toFixed(2)}, ${(yPdf + TEXT_OFFSET_Y).toFixed(2)})`);
+                    console.log(`  Final Y (with baseline): ${(yPdf - baselineOffset).toFixed(2)}`);
+                    console.log(`  Color: ${colorHex}`);
+                    
+                    page.drawText(textValue, { 
+                        x: xPdf, 
+                        y: yPdf - baselineOffset,
+                        size: Math.max(8, fontPdfSize), 
+                        color: rgb(c.r, c.g, c.b), 
+                        rotate: degrees(rotationAngle),
+                        opacity: 1.0
+                    });
+                });
+            }
+        }
+        
+        const modifiedPdfBytes = await pdfDocLib.save();
+        const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
+        const link = document.createElement('a'); 
+        link.href = URL.createObjectURL(blob); 
+        link.download = 'PDF_Hasil_Edit.pdf'; 
+        link.click();
+        
+        closePopup();
+        showPopup('success', 'Berhasil!', 'Dokumen PDF berhasil disimpan dengan semua editan.', [{ 
+            text: 'OK', 
+            class: 'btn-primary-custom', 
+            callback: function() { 
+                document.getElementById('edit-workspace').style.display = 'none'; 
+                document.getElementById('editPdfFile').value = ''; 
+                document.getElementById('editFileName').classList.remove('show'); 
+                editPdfArrayBuffer = null; 
+                editPageEdits = {}; 
+                actionHistory = []; 
+            } 
+        }]);
+        
+    } catch (error) { 
+        closePopup(); 
+        console.error('PDF processing error:', error);
+        showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + error.message, [{ text: 'OK', class: 'btn-primary-custom' }]); 
+    }
+}
+
+function cancelEditProcess() {
+showPopup('confirm', 'Batalkan?', 'Apakah Anda yakin ingin membatalkan?', [
+{ text: 'Ya, Batalkan', class: 'btn-danger-custom', callback: function() { document.getElementById('edit-workspace').style.display = 'none'; document.getElementById('editPdfFile').value = ''; document.getElementById('editFileName').classList.remove('show'); editPdfArrayBuffer = null; editPageEdits = {}; actionHistory = []; } },
+{ text: 'Lanjutkan', class: 'btn-secondary-custom', callback: null }
+]);
+}
+
+async function loadPreview() {
+const pdfInput = document.getElementById('pdfFile').files[0]; const sigInput = document.getElementById('sigFiles').files;
+if (!pdfInput || sigInput.length === 0) { showPopup('error', 'Perhatian', 'Harap pilih file PDF dan minimal satu gambar tanda tangan!', [{ text: 'OK', class: 'btn-primary-custom' }]); return; }
+showPopup('loading', 'Memuat Dokumen', 'Mohon tunggu...', []);
+try {
+await new Promise(resolve => setTimeout(resolve, 100));
+pdfArrayBuffer = await pdfInput.arrayBuffer();
+const loadingTask = pdfjsLib.getDocument({data: pdfArrayBuffer}); pdfDoc = await loadingTask.promise;
+signTotalPages = pdfDoc.numPages;
+signCurrentPageIndex = 0;
+signPageSignatures = {};
+signaturesList = [];
+for (let i = 0; i < signTotalPages; i++) {
+signPageSignatures[i] = [];
+}
+const fileReadPromises = Array.from(sigInput).map((file, index) => {
+return new Promise((resolve) => {
+const reader = new FileReader();
+reader.onload = function(e) {
+signaturesList.push({
+src: e.target.result,
+name: file.name || `TTD ${index + 1}`
+});
+resolve();
+};
+reader.readAsDataURL(file);
+});
+});
+await Promise.all(fileReadPromises);
+populateSignatureDropdown();
+if (signTotalPages > 1) {
+document.getElementById('sign-page-nav').style.display = 'flex';
+document.getElementById('sign-total-pages').textContent = signTotalPages;
+} else {
+document.getElementById('sign-page-nav').style.display = 'none';
+}
+await renderSignPage(signCurrentPageIndex);
+document.getElementById('workspace').style.display = 'block'; closePopup();
+} catch (err) { closePopup(); showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + err.message, [{ text: 'OK', class: 'btn-primary-custom' }]); }
+}
+
+function populateSignatureDropdown() {
+const select = document.getElementById('signature-select');
+select.innerHTML = '<option value="">-- Pilih Tanda Tangan --</option>';
+signaturesList.forEach((sig, index) => {
+const option = document.createElement('option');
+option.value = index;
+option.textContent = sig.name;
+select.appendChild(option);
+});
+if (signaturesList.length > 0) {
+select.value = 0;
+}
+const info = document.getElementById('signature-info');
+if (signaturesList.length > 0) {
+info.textContent = `${signaturesList.length} tanda tangan tersedia. Pilih dan klik "Tambah di Halaman Ini"`;
+} else {
+info.textContent = 'Upload tanda tangan terlebih dahulu';
+}
+}
+
+async function renderSignPage(pageIndex) {
+const page = await pdfDoc.getPage(pageIndex + 1);
+const viewport = page.getViewport({scale: scale});
+const canvas = document.getElementById('pdf-canvas'); const context = canvas.getContext('2d');
+canvas.height = viewport.height; canvas.width = viewport.width;
+await page.render({canvasContext: context, viewport: viewport}).promise;
+document.getElementById('sign-current-page').textContent = pageIndex + 1;
+document.getElementById('sign-prev-page').disabled = pageIndex === 0;
+document.getElementById('sign-next-page').disabled = pageIndex === signTotalPages - 1;
+const btnCopy = document.getElementById('btn-copy-from-previous');
+if (pageIndex === 0 || !signPageSignatures[pageIndex - 1] || signPageSignatures[pageIndex - 1].length === 0) {
+btnCopy.disabled = true;
+} else {
+btnCopy.disabled = false;
+}
+document.querySelectorAll('.draggable-img').forEach(el => el.remove());
+const pageSigs = signPageSignatures[pageIndex] || [];
+pageSigs.forEach(sigData => {
+recreateSignature(sigData);
+});
+}
+
+function navigateSignPage(direction) {
+const newPage = signCurrentPageIndex + direction;
+if (newPage < 0 || newPage >= signTotalPages) return;
+saveCurrentSignPageState();
+signCurrentPageIndex = newPage;
+renderSignPage(signCurrentPageIndex);
+}
+
+function saveCurrentSignPageState() {
+const signaturesData = [];
+document.querySelectorAll('.draggable-img').forEach(el => {
+const img = el.querySelector('img');
+signaturesData.push({
+imgSrc: img.src,
+left: el.offsetLeft + 'px',
+top: el.offsetTop + 'px',
+width: el.offsetWidth + 'px',
+height: el.offsetHeight + 'px'
+});
+});
+signPageSignatures[signCurrentPageIndex] = signaturesData;
+}
+
+function recreateSignature(data) {
+const container = document.getElementById('sign-canvas-container');
+const div = document.createElement('div');
+div.className = 'draggable-img';
+div.style.left = (parseFloat(data.left) - CONTAINER_PADDING) + 'px';
+div.style.top = (parseFloat(data.top) - CONTAINER_PADDING) + 'px';
+div.style.width = (parseFloat(data.width) - ELEMENT_PADDING * 2) + 'px';
+div.style.height = (parseFloat(data.height) - ELEMENT_PADDING * 2) + 'px';
+const img = document.createElement('img');
+img.src = data.imgSrc;
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'delete-btn';
+btn.innerHTML = '×';
+btn.onclick = function(e) { e.stopPropagation(); div.remove(); };
+const resizer = document.createElement('div');
+resizer.className = 'resizer-se';
+div.appendChild(btn);
+div.appendChild(img);
+div.appendChild(resizer);
+container.appendChild(div);
+makeInteractive(div, resizer);
+}
+
+function addSignatureToCurrentPage() {
+const select = document.getElementById('signature-select');
+const selectedIndex = select.value;
+if (selectedIndex === '' || !signaturesList[selectedIndex]) {
+showPopup('error', 'Perhatian', 'Pilih tanda tangan terlebih dahulu dari dropdown!', [{ text: 'OK', class: 'btn-primary-custom' }]);
+return;
+}
+const sigData = signaturesList[selectedIndex];
+const container = document.getElementById('sign-canvas-container');
+const div = document.createElement('div');
+div.className = 'draggable-img active-focus';
+const canvas = document.getElementById('pdf-canvas');
+const canvasWidth = canvas.width;
+const canvasHeight = canvas.height;
+const defaultWidth = 150;
+div.style.left = (canvasWidth / 2 - 75 + CONTAINER_PADDING) + 'px';
+div.style.top = (canvasHeight / 2 - 50 + CONTAINER_PADDING) + 'px';
+div.style.width = defaultWidth + 'px';
+const img = document.createElement('img');
+img.src = sigData.src;
+img.onload = function() {
+const aspectRatio = img.naturalHeight / img.naturalWidth;
+div.style.height = (defaultWidth * aspectRatio) + 'px';
+};
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'delete-btn';
+btn.innerHTML = '×';
+btn.onclick = function(e) { e.stopPropagation(); div.remove(); };
+const resizer = document.createElement('div');
+resizer.className = 'resizer-se';
+div.appendChild(btn);
+div.appendChild(img);
+div.appendChild(resizer);
+container.appendChild(div);
+makeInteractive(div, resizer);
+showPopup('success', 'Berhasil!', `Tanda tangan "${sigData.name}" ditambahkan ke halaman ${signCurrentPageIndex + 1}.`, [{ text: 'OK', class: 'btn-primary-custom' }]);
+}
+
+function copyFromPreviousPage() {
+if (signCurrentPageIndex === 0) {
+showPopup('error', 'Perhatian', 'Tidak ada halaman sebelumnya!', [{ text: 'OK', class: 'btn-primary-custom' }]);
+return;
+}
+const previousSigs = signPageSignatures[signCurrentPageIndex - 1];
+if (!previousSigs || previousSigs.length === 0) {
+showPopup('error', 'Perhatian', 'Tidak ada tanda tangan di halaman sebelumnya!', [{ text: 'OK', class: 'btn-primary-custom' }]);
+return;
+}
+const container = document.getElementById('sign-canvas-container');
+document.querySelectorAll('.draggable-img').forEach(el => el.remove());
+previousSigs.forEach(sigData => {
+recreateSignature(sigData);
+});
+showPopup('success', 'Berhasil!', `${previousSigs.length} tanda tangan disalin dari halaman ${signCurrentPageIndex} ke halaman ${signCurrentPageIndex + 1}.`, [{ text: 'OK', class: 'btn-primary-custom' }]);
+}
+
+function applyToAllPages() {
+const currentSigs = signPageSignatures[signCurrentPageIndex];
+if (!currentSigs || currentSigs.length === 0) {
+showPopup('error', 'Perhatian', 'Tidak ada tanda tangan di halaman ini untuk disalin!', [{ text: 'OK', class: 'btn-primary-custom' }]);
+return;
+}
+showPopup('confirm', 'Terapkan ke Semua Halaman?',
+`Salin ${currentSigs.length} tanda tangan dari halaman ${signCurrentPageIndex + 1} ke SEMUA halaman lainnya?`,
+[
+{
+text: 'Ya, Terapkan',
+class: 'btn-primary-custom',
+callback: function() {
+for (let i = 0; i < signTotalPages; i++) {
+if (i !== signCurrentPageIndex) {
+signPageSignatures[i] = currentSigs.map(sig => ({...sig}));
+}
+}
+showPopup('success', 'Berhasil!', `Tanda tangan diterapkan ke semua ${signTotalPages} halaman.`, [{ text: 'OK', class: 'btn-primary-custom' }]);
+}
+},
+{ text: 'Batal', class: 'btn-secondary-custom', callback: null }
+]
+);
+}
+
+async function processAndDownloadPDF() {
+try {
+saveCurrentSignPageState();
+let totalSigs = 0;
+for (let i = 0; i < signTotalPages; i++) {
+totalSigs += (signPageSignatures[i] || []).length;
+}
+if (totalSigs === 0) { 
+showPopup('error', 'Perhatian', 'Tidak ada tanda tangan!', [{ text: 'OK', class: 'btn-primary-custom' }]); 
+return; 
+}
+showPopup('loading', 'Memproses', 'Menempelkan tanda tangan ke semua halaman...', []); 
+await new Promise(resolve => setTimeout(resolve, 100));
+
+const { PDFDocument } = PDFLib;
+const pdfDocLib = await PDFDocument.load(pdfArrayBuffer);
+const pages = pdfDocLib.getPages();
+
+for (let pageIndex = 0; pageIndex < pages.length; pageIndex++) {
+const page = pages[pageIndex];
+const pageSigs = signPageSignatures[pageIndex] || [];
+
+if (pageSigs.length === 0) continue;
+
+const { width: pdfWidth, height: pdfHeight } = page.getSize();
+
+const tempPage = await pdfDoc.getPage(pageIndex + 1);
+const tempViewport = tempPage.getViewport({ scale: scale });
+const canvasWidth = tempViewport.width;
+const canvasHeight = tempViewport.height;
+
+for (let sigData of pageSigs) {
+const leftOnCanvas = parseFloat(sigData.left) - CONTAINER_PADDING;
+const topOnCanvas = parseFloat(sigData.top) - CONTAINER_PADDING;
+
+const elDisplayWidth = parseFloat(sigData.width);
+const elDisplayHeight = parseFloat(sigData.height);
+
+const x = (leftOnCanvas / canvasWidth) * pdfWidth;
+const renderHeight = (elDisplayHeight / canvasHeight) * pdfHeight;
+const y = pdfHeight - ((topOnCanvas / canvasHeight) * pdfHeight) - renderHeight;
+const width = (elDisplayWidth / canvasWidth) * pdfWidth;
+const height = renderHeight;
+
+const imgBytes = await fetch(sigData.imgSrc).then(res => res.arrayBuffer());
+let embeddedImage;
+
+if (sigData.imgSrc.includes('data:image/png') || sigData.imgSrc.includes('image/png')) {
+embeddedImage = await pdfDocLib.embedPng(imgBytes);
+} else {
+embeddedImage = await pdfDocLib.embedJpg(imgBytes);
+}
+
+page.drawImage(embeddedImage, { 
+x: x, 
+y: y, 
+width: width, 
+height: height 
+});
+}
+}
+
+const modifiedPdfBytes = await pdfDocLib.save();
+const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
+const link = document.createElement('a'); 
+link.href = URL.createObjectURL(blob); 
+link.download = 'PDF_Tertanda_Tangan.pdf'; 
+link.click();
+
+closePopup();
+showPopup('success', 'Berhasil!', 'Dokumen PDF berhasil ditandatangani.', [{ 
+text: 'OK', 
+class: 'btn-primary-custom', 
+callback: function() { 
+document.getElementById('workspace').style.display = 'none'; 
+document.getElementById('pdfFile').value = ''; 
+document.getElementById('sigFiles').value = ''; 
+document.getElementById('signPdfFileName').classList.remove('show'); 
+document.getElementById('signImgFileName').classList.remove('show'); 
+document.querySelectorAll('.draggable-img').forEach(el => el.remove()); 
+pdfArrayBuffer = null; 
+signPageSignatures = {}; 
+signaturesList = []; 
+} 
+}]);
+} catch (error) { 
+closePopup(); 
+showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + error.message, [{ text: 'OK', class: 'btn-primary-custom' }]); 
+}
+}
+
+function cancelProcess() {
+showPopup('confirm', 'Batalkan?', 'Batalkan proses?', [
+{ text: 'Ya, Batalkan', class: 'btn-danger-custom', callback: function() { document.getElementById('workspace').style.display = 'none'; document.getElementById('pdfFile').value = ''; document.getElementById('sigFiles').value = ''; document.getElementById('signPdfFileName').classList.remove('show'); document.getElementById('signImgFileName').classList.remove('show'); document.querySelectorAll('.draggable-img').forEach(el => el.remove()); pdfArrayBuffer = null; signPageSignatures = {}; signaturesList = []; } },
+{ text: 'Lanjutkan', class: 'btn-secondary-custom', callback: null }
+]);
+}
+
+function makeInteractive(elmnt, resizer) {
+let startX, startY, startLeft, startTop;
+elmnt.onmousedown = function(e) {
+document.querySelectorAll('.draggable-img').forEach(b => b.classList.remove('active-focus'));
+elmnt.classList.add('active-focus');
+if (e.target.tagName === 'BUTTON' || e.target === resizer) return;
+e.preventDefault(); startX = e.clientX; startY = e.clientY; startLeft = elmnt.offsetLeft; startTop = elmnt.offsetTop;
+document.onmouseup = closeDragElement; document.onmousemove = elementDrag;
+};
+function elementDrag(e) { e.preventDefault(); elmnt.style.left = (startLeft + e.clientX - startX) + "px"; elmnt.style.top = (startTop + e.clientY - startY) + "px"; }
+function closeDragElement() { document.onmouseup = null; document.onmousemove = null; }
+resizer.onmousedown = function(e) {
+e.stopPropagation(); e.preventDefault();
+const initialWidth = elmnt.offsetWidth, initialHeight = elmnt.offsetHeight, initialMouseX = e.clientX, initialMouseY = e.clientY;
+const aspectRatio = initialHeight / initialWidth;
+document.onmouseup = closeResizeElement; document.onmousemove = elementResize;
+function elementResize(e) {
+e.preventDefault();
+const deltaX = e.clientX - initialMouseX;
+const newWidth = initialWidth + deltaX;
+const newHeight = newWidth * aspectRatio;
+if (newWidth > 40 && newWidth < 800) { elmnt.style.width = newWidth + "px"; elmnt.style.height = newHeight + "px"; }
+}
+function closeResizeElement() { document.onmouseup = null; document.onmousemove = null; }
+};
+}
+
+async function loadPageManager() {
+const pdfInput = document.getElementById('managePdfFile').files[0];
+if (!pdfInput) { showPopup('error', 'Perhatian', 'Harap pilih file PDF terlebih dahulu!', [{ text: 'OK', class: 'btn-primary-custom' }]); return; }
+showPopup('loading', 'Memuat Halaman', 'Sedang merender thumbnail...', []);
+try {
+await new Promise(resolve => setTimeout(resolve, 100));
+managePdfArrayBuffer = await pdfInput.arrayBuffer();
+await renderPageManagerGrid();
+document.getElementById('page-manager-workspace').style.display = 'block';
+closePopup();
+} catch (err) { closePopup(); showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + err.message, [{ text: 'OK', class: 'btn-primary-custom' }]); }
+}
+
+async function renderPageManagerGrid() {
+const gridContainer = document.getElementById('page-manage-grid');
+const insertAfterSelect = document.getElementById('insertAfterIndex');
+gridContainer.innerHTML = ''; insertAfterSelect.innerHTML = '';
+const loadingTask = pdfjsLib.getDocument({ data: managePdfArrayBuffer });
+const pdf = await loadingTask.promise; const numPages = pdf.numPages;
+const optFirst = document.createElement('option'); optFirst.value = '0'; optFirst.innerText = 'Sebelum Hal. 1'; insertAfterSelect.appendChild(optFirst);
+for (let i = 1; i <= numPages; i++) {
+const page = await pdf.getPage(i); const viewport = page.getViewport({ scale: 0.35 });
+const canvas = document.createElement('canvas'); const context = canvas.getContext('2d');
+canvas.height = viewport.height; canvas.width = viewport.width;
+await page.render({ canvasContext: context, viewport: viewport }).promise;
+const thumbData = canvas.toDataURL();
+const card = document.createElement('div'); card.className = 'grid-card';
+card.innerHTML = `<span class="grid-card-badge">Hal. ${i}</span>${numPages > 1 ? `<button type="button" class="grid-card-delete" data-page-index="${i - 1}">×</button>` : ''}<img src="${thumbData}" alt="Hal ${i}"><div style="font-size: 0.875rem; font-weight: 600; color: var(--text-secondary);">Halaman ${i}</div>`;
+gridContainer.appendChild(card);
+if (i < numPages) { const opt = document.createElement('option'); opt.value = i; opt.innerText = `Setelah Hal. ${i}`; insertAfterSelect.appendChild(opt); }
+}
+gridContainer.querySelectorAll('.grid-card-delete').forEach(delBtn => { delBtn.addEventListener('click', function() { deletePage(parseInt(this.getAttribute('data-page-index'))); }); });
+const optLast = document.createElement('option'); optLast.value = numPages; optLast.innerText = `Setelah Hal. ${numPages}`; insertAfterSelect.appendChild(optLast); insertAfterSelect.value = numPages;
+}
+
+function toggleInsertSourceInput() {
+const type = document.getElementById('insertType').value; const wrapper = document.getElementById('insertSourceWrapper');
+const label = document.getElementById('insertSourceLabel'); const input = document.getElementById('insertSourceFile');
+if (type === 'blank') { wrapper.style.display = 'none'; }
+else if (type === 'pdf') { wrapper.style.display = 'block'; label.innerText = 'Pilih File PDF'; input.accept = 'application/pdf'; }
+else if (type === 'image') { wrapper.style.display = 'block'; label.innerText = 'Pilih Gambar'; input.accept = 'image/*'; }
+}
+
+async function deletePage(pageIndex) {
+showPopup('confirm', 'Hapus Halaman?', `Hapus halaman ${pageIndex + 1}?`, [
+{ text: 'Ya, Hapus', class: 'btn-danger-custom', callback: async function() {
+showPopup('loading', 'Memproses', 'Menghapus halaman...', []);
+const { PDFDocument } = PDFLib; const pdfDoc = await PDFDocument.load(managePdfArrayBuffer);
+pdfDoc.removePage(pageIndex); managePdfArrayBuffer = await pdfDoc.save();
+await renderPageManagerGrid(); closePopup();
+} }, { text: 'Batal', class: 'btn-secondary-custom', callback: null }
+]);
+}
+
+async function executeInsertPage() {
+const type = document.getElementById('insertType').value; const insertAfter = parseInt(document.getElementById('insertAfterIndex').value);
+const sourceFileInput = document.getElementById('insertSourceFile').files[0];
+if ((type === 'pdf' || type === 'image') && !sourceFileInput) { showPopup('error', 'Perhatian', 'Harap pilih file sumber!', [{ text: 'OK', class: 'btn-primary-custom' }]); return; }
+showPopup('loading', 'Menyisipkan', 'Mohon tunggu...', []);
+try {
+const { PDFDocument } = PDFLib; const pdfDoc = await PDFDocument.load(managePdfArrayBuffer);
+if (type === 'blank') { pdfDoc.insertPage(insertAfter, [595.28, 841.89]); }
+else if (type === 'pdf') {
+const arrayBuf = await sourceFileInput.arrayBuffer(); const externalPdf = await PDFDocument.load(arrayBuf);
+const copiedPages = await pdfDoc.copyPages(externalPdf, externalPdf.getPageIndices());
+let currentIndex = insertAfter; for (let p of copiedPages) { pdfDoc.insertPage(currentIndex, p); currentIndex++; }
+} else if (type === 'image') {
+const arrayBuf = await sourceFileInput.arrayBuffer(); let embeddedImage;
+if (sourceFileInput.type === 'image/png') { embeddedImage = await pdfDoc.embedPng(arrayBuf); } else { embeddedImage = await pdfDoc.embedJpg(arrayBuf); }
+const newPage = pdfDoc.insertPage(insertAfter, [595.28, 841.89]); const imgDims = embeddedImage.scaleToFit(500, 750);
+newPage.drawImage(embeddedImage, { x: (595.28 - imgDims.width) / 2, y: (841.89 - imgDims.height) / 2, width: imgDims.width, height: imgDims.height });
+}
+managePdfArrayBuffer = await pdfDoc.save(); await renderPageManagerGrid(); document.getElementById('insertSourceFile').value = '';
+closePopup(); showPopup('success', 'Berhasil!', 'Halaman baru ditambahkan.', [{ text: 'OK', class: 'btn-primary-custom' }]);
+} catch (err) { closePopup(); showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + err.message, [{ text: 'OK', class: 'btn-primary-custom' }]); }
+}
+
+async function processAndDownloadManagedPDF() {
+showPopup('loading', 'Menyiapkan', 'Mengompilasi dokumen...', []); await new Promise(resolve => setTimeout(resolve, 100));
+const blob = new Blob([managePdfArrayBuffer], { type: 'application/pdf' });
+const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'PDF_Manajemen_Halaman.pdf'; link.click();
+closePopup(); showPopup('success', 'Berhasil!', 'Dokumen PDF telah diunduh.', [{ text: 'OK', class: 'btn-primary-custom', callback: function() { document.getElementById('page-manager-workspace').style.display = 'none'; document.getElementById('managePdfFile').value = ''; document.getElementById('managerFileName').classList.remove('show'); managePdfArrayBuffer = null; } }]);
+}
+
+function cancelPageManageProcess() {
+showPopup('confirm', 'Batalkan?', 'Batalkan manajemen halaman?', [
+{ text: 'Ya, Batalkan', class: 'btn-danger-custom', callback: function() { document.getElementById('page-manager-workspace').style.display = 'none'; document.getElementById('managePdfFile').value = ''; document.getElementById('managerFileName').classList.remove('show'); managePdfArrayBuffer = null; } },
+{ text: 'Lanjutkan', class: 'btn-secondary-custom', callback: null }
+]);
+}
+
+async function handleMergeFilesSelect(input) {
+if (input.files && input.files.length > 0) {
+for (let file of Array.from(input.files)) { selectedMergeFiles.push({ file: file, thumbnail: '' }); }
+await renderMergeFileGrid();
+}
+}
+
+async function renderMergeFileGrid() {
+const gridContainer = document.getElementById('merge-file-grid');
+const previewSection = document.getElementById('merge-preview-section');
+const executeBtn = document.getElementById('btn-execute-merge');
+const cancelBtn = document.getElementById('btn-cancel-merge');
+gridContainer.innerHTML = '';
+if (selectedMergeFiles.length === 0) { previewSection.style.display = 'none'; executeBtn.style.display = 'none'; cancelBtn.style.display = 'none'; return; }
+previewSection.style.display = 'block'; executeBtn.style.display = 'inline-flex'; cancelBtn.style.display = 'inline-flex';
+for (let index = 0; index < selectedMergeFiles.length; index++) {
+let item = selectedMergeFiles[index];
+if (!item.thumbnail) {
+try {
+const buffer = await item.file.arrayBuffer();
+const loadingTask = pdfjsLib.getDocument({ data: buffer });
+const pdf = await loadingTask.promise; const page = await pdf.getPage(1);
+const viewport = page.getViewport({ scale: 0.4 });
+const canvas = document.createElement('canvas'); const context = canvas.getContext('2d');
+canvas.height = viewport.height; canvas.width = viewport.width;
+await page.render({ canvasContext: context, viewport: viewport }).promise;
+item.thumbnail = canvas.toDataURL();
+} catch (e) { item.thumbnail = 'https://via.placeholder.com/150?text=PDF'; }
+}
+const card = document.createElement('div'); card.className = 'grid-card merge-card'; card.setAttribute('draggable', 'true'); card.dataset.index = index;
+card.innerHTML = `<span class="grid-card-badge">${index + 1}</span><button type="button" class="grid-card-delete" data-merge-index="${index}">×</button><img src="${item.thumbnail}" alt="Thumbnail"><div style="font-size: 0.75rem; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.file.name}</div>`;
+card.addEventListener('dragstart', function(e) { draggedIndex = index; card.classList.add('dragging'); });
+card.addEventListener('dragend', function(e) { card.classList.remove('dragging'); draggedIndex = null; document.querySelectorAll('.merge-card').forEach(c => c.classList.remove('merge-card-over')); });
+card.addEventListener('dragover', function(e) { e.preventDefault(); });
+card.addEventListener('dragenter', function(e) { e.preventDefault(); if (draggedIndex !== index) card.classList.add('merge-card-over'); });
+card.addEventListener('dragleave', function(e) { card.classList.remove('merge-card-over'); });
+card.addEventListener('drop', function(e) {
+e.preventDefault();
+if (draggedIndex !== null && draggedIndex !== index) {
+const movedItem = selectedMergeFiles.splice(draggedIndex, 1)[0];
+selectedMergeFiles.splice(index, 0, movedItem); renderMergeFileGrid();
+}
+});
+gridContainer.appendChild(card);
+}
+gridContainer.querySelectorAll('.grid-card-delete').forEach(rmBtn => {
+rmBtn.addEventListener('click', function(e) {
+e.stopPropagation(); const mIdx = parseInt(this.getAttribute('data-merge-index'));
+selectedMergeFiles.splice(mIdx, 1); renderMergeFileGrid();
+});
+});
+}
+
+async function mergePDFs() {
+if (selectedMergeFiles.length < 2) { showPopup('error', 'Perhatian', 'Harap pilih minimal 2 file PDF!', [{ text: 'OK', class: 'btn-primary-custom' }]); return; }
+showPopup('loading', 'Menggabungkan', 'Sedang memproses...', []);
+try {
+await new Promise(resolve => setTimeout(resolve, 100));
+const { PDFDocument } = PDFLib; const mergedPdf = await PDFDocument.create();
+for (let item of selectedMergeFiles) {
+const fileBuffer = await item.file.arrayBuffer();
+const pdf = await PDFDocument.load(fileBuffer);
+const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+copiedPages.forEach((page) => mergedPdf.addPage(page));
+}
+const mergedPdfBytes = await mergedPdf.save();
+const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'PDF_Gabungan.pdf'; link.click();
+closePopup();
+showPopup('success', 'Berhasil!', 'File PDF berhasil digabungkan.', [{ text: 'OK', class: 'btn-primary-custom', callback: function() { document.getElementById('mergeFiles').value = ''; document.getElementById('mergeFileName').classList.remove('show'); selectedMergeFiles = []; renderMergeFileGrid(); } }]);
+} catch (error) { closePopup(); showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + error.message, [{ text: 'OK', class: 'btn-primary-custom' }]); }
+}
+
+function cancelMergeProcess() {
+showPopup('confirm', 'Batalkan Gabung PDF?', 'Apakah Anda yakin ingin membatalkan dan mereset daftar file?', [
+{ text: 'Ya, Batalkan', class: 'btn-danger-custom', callback: function() {
+document.getElementById('mergeFiles').value = '';
+document.getElementById('mergeFileName').classList.remove('show');
+selectedMergeFiles = [];
+renderMergeFileGrid();
+}},
+{ text: 'Lanjutkan', class: 'btn-secondary-custom', callback: null }
+]);
+}
+
+async function loadSplitPreview() {
+const pdfInput = document.getElementById('splitPdfFile').files[0];
+if (!pdfInput) { showPopup('error', 'Perhatian', 'Harap pilih file PDF terlebih dahulu!', [{ text: 'OK', class: 'btn-primary-custom' }]); return; }
+showPopup('loading', 'Memuat Dokumen', 'Sedang merender thumbnail semua halaman...', []);
+try {
+await new Promise(resolve => setTimeout(resolve, 100));
+splitPdfArrayBuffer = await pdfInput.arrayBuffer();
+const loadingTask = pdfjsLib.getDocument({ data: splitPdfArrayBuffer });
+splitPdfDoc = await loadingTask.promise;
+splitTotalPages = splitPdfDoc.numPages;
+document.getElementById('splitTotalPages').textContent = splitTotalPages;
+document.getElementById('splitTotalCount').textContent = splitTotalPages;
+await renderSplitPageGrid();
+updateSplitSelectionCount();
+document.getElementById('split-workspace').style.display = 'block';
+closePopup();
+} catch (err) {
+closePopup();
+showPopup('error', 'Gagal Memuat', 'Terjadi kesalahan: ' + err.message, [{ text: 'OK', class: 'btn-primary-custom' }]);
+}
+}
+
+async function renderSplitPageGrid() {
+const gridContainer = document.getElementById('split-page-grid');
+gridContainer.innerHTML = '';
+for (let i = 1; i <= splitTotalPages; i++) {
+const card = document.createElement('div');
+card.className = 'split-page-card selected';
+card.dataset.pageIndex = i;
+card.innerHTML = `
+<input type="checkbox" id="split-page-${i}" value="${i}" checked>
+<span class="split-badge">Hal. ${i}</span>
+<span class="check-indicator"><i class="fa-solid fa-check"></i></span>
+<div class="thumbnail-loading">
+<i class="fa-solid fa-spinner"></i> Memuat...
+</div>
+<div class="page-number">Halaman ${i}</div>
+`;
+gridContainer.appendChild(card);
+card.addEventListener('click', function(e) {
+if (e.target.tagName === 'INPUT') return;
+const checkbox = this.querySelector('input[type="checkbox"]');
+checkbox.checked = !checkbox.checked;
+toggleSplitPageCard(this, checkbox.checked);
+updateSplitSelectionCount();
+});
+try {
+const page = await splitPdfDoc.getPage(i);
+const viewport = page.getViewport({ scale: 0.3 });
+const canvas = document.createElement('canvas');
+const context = canvas.getContext('2d');
+canvas.height = viewport.height;
+canvas.width = viewport.width;
+await page.render({ canvasContext: context, viewport: viewport }).promise;
+const thumbData = canvas.toDataURL();
+const loadingDiv = card.querySelector('.thumbnail-loading');
+if (loadingDiv) {
+const img = document.createElement('img');
+img.src = thumbData;
+img.className = 'page-thumbnail';
+img.alt = `Halaman ${i}`;
+loadingDiv.replaceWith(img);
+}
+} catch (err) {
+console.error(`Gagal render halaman ${i}:`, err);
+const loadingDiv = card.querySelector('.thumbnail-loading');
+if (loadingDiv) {
+loadingDiv.innerHTML = '<i class="fa-solid fa-exclamation-triangle"></i> Gagal';
+}
+}
+}
+}
+
+function toggleSplitPageCard(card, isSelected) {
+if (isSelected) {
+card.classList.add('selected');
+card.querySelector('.check-indicator').innerHTML = '<i class="fa-solid fa-check"></i>';
+} else {
+card.classList.remove('selected');
+card.querySelector('.check-indicator').innerHTML = '';
+}
+}
+
+function updateSplitSelectionCount() {
+const checkedCount = document.querySelectorAll('#split-page-grid input[type="checkbox"]:checked').length;
+document.getElementById('splitSelectedCount').textContent = checkedCount;
+}
+
+function selectAllPages() {
+document.querySelectorAll('#split-page-grid input[type="checkbox"]').forEach(cb => {
+cb.checked = true;
+toggleSplitPageCard(cb.closest('.split-page-card'), true);
+});
+updateSplitSelectionCount();
+}
+
+function deselectAllPages() {
+document.querySelectorAll('#split-page-grid input[type="checkbox"]').forEach(cb => {
+cb.checked = false;
+toggleSplitPageCard(cb.closest('.split-page-card'), false);
+});
+updateSplitSelectionCount();
+}
+
+async function executeSplitPDF() {
+const selectedPages = Array.from(document.querySelectorAll('#split-page-grid input[type="checkbox"]:checked'))
+.map(cb => parseInt(cb.value) - 1);
+if (selectedPages.length === 0) {
+showPopup('error', 'Perhatian', 'Harap pilih minimal 1 halaman untuk diekstrak!', [{ text: 'OK', class: 'btn-primary-custom' }]);
+return;
+}
+showPopup('loading', 'Mengekstrak Halaman', `Sedang memproses ${selectedPages.length} halaman...`, []);
+try {
+await new Promise(resolve => setTimeout(resolve, 100));
+const { PDFDocument } = PDFLib;
+const srcDoc = await PDFDocument.load(splitPdfArrayBuffer);
+const newPdf = await PDFDocument.create();
+const copiedPages = await newPdf.copyPages(srcDoc, selectedPages);
+copiedPages.forEach(page => newPdf.addPage(page));
+const pdfBytes = await newPdf.save();
+const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = 'PDF_Split.pdf';
+link.click();
+closePopup();
+showPopup('success', 'Berhasil!', `${selectedPages.length} halaman berhasil diekstrak dan diunduh.`, [{ text: 'OK', class: 'btn-primary-custom', callback: function() {
+document.getElementById('split-workspace').style.display = 'none';
+document.getElementById('splitPdfFile').value = '';
+document.getElementById('splitFileName').classList.remove('show');
+splitPdfArrayBuffer = null;
+}}]);
+} catch (err) {
+closePopup();
+showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + err.message, [{ text: 'OK', class: 'btn-primary-custom' }]);
+}
+}
+
+function cancelSplitProcess() {
+showPopup('confirm', 'Batalkan Split?', 'Apakah Anda yakin ingin membatalkan?', [
+{ text: 'Ya, Batalkan', class: 'btn-danger-custom', callback: function() {
+document.getElementById('split-workspace').style.display = 'none';
+document.getElementById('splitPdfFile').value = '';
+document.getElementById('splitFileName').classList.remove('show');
+splitPdfArrayBuffer = null;
+}},
+{ text: 'Lanjutkan', class: 'btn-secondary-custom', callback: null }
+]);
+}
+</script>
+</body>
+</html>
