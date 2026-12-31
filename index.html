@@ -146,7 +146,7 @@ align-items: center; justify-content: center; gap: 0.5rem;
 box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3), 0 2px 4px rgba(0,0,0,0.1);
 text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.1);
 }
-.btn-primary-custom:hover {
+.btn-primary-custom:hover:not(:disabled) {
 background: linear-gradient(180deg, var(--primary-hover) 0%, #991b1b 100%);
 transform: translateY(-2px);
 box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4), 0 3px 6px rgba(0,0,0,0.15);
@@ -160,7 +160,7 @@ align-items: center; justify-content: center; gap: 0.5rem;
 box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3), 0 2px 4px rgba(0,0,0,0.1);
 text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.1);
 }
-.btn-info-custom:hover {
+.btn-info-custom:hover:not(:disabled) {
 background: linear-gradient(180deg, var(--info-hover) 0%, #1d4ed8 100%);
 transform: translateY(-2px);
 box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4), 0 3px 6px rgba(0,0,0,0.15);
@@ -174,7 +174,7 @@ transition: all 0.2s; display: inline-flex;
 align-items: center; justify-content: center; gap: 0.5rem;
 box-shadow: 0 2px 4px rgba(0,0,0,0.08); text-align: center;
 }
-.btn-secondary-custom:hover {
+.btn-secondary-custom:hover:not(:disabled) {
 background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
 border-color: var(--secondary); transform: translateY(-1px);
 box-shadow: 0 4px 8px rgba(0,0,0,0.12);
@@ -189,7 +189,7 @@ align-items: center; justify-content: center; gap: 0.5rem;
 box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15), 0 2px 4px rgba(0,0,0,0.08);
 text-align: center;
 }
-.btn-outline-custom:hover {
+.btn-outline-custom:hover:not(:disabled) {
 background: linear-gradient(180deg, var(--primary-light) 0%, #fee2e2 100%);
 border-color: var(--primary-hover); color: var(--primary-hover);
 transform: translateY(-1px);
@@ -201,9 +201,10 @@ color: white; border: none; padding: 0.75rem 1.5rem;
 border-radius: 8px; font-weight: 600; font-size: 0.95rem;
 transition: all 0.2s; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
 }
-.btn-danger-custom:hover {
+.btn-danger-custom:hover:not(:disabled) {
 background: linear-gradient(180deg, var(--primary-hover) 0%, #991b1b 100%);
 }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
 .form-control-custom {
 border: 1px solid var(--border); border-radius: 8px;
 padding: 0.625rem 0.875rem; font-size: 0.875rem; transition: all 0.2s;
@@ -611,9 +612,55 @@ color: var(--text-secondary);
 margin-left: auto;
 font-style: italic;
 }
+
+/* Styling khusus tab AI Background Remover */
+.checkerboard-bg {
+background-color: #ffffff;
+background-image:
+  linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+  linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+  linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+  linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+background-size: 20px 20px;
+background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+.bg-swatch {
+width: 100%;
+height: 36px;
+border-radius: 8px;
+border: 1px solid var(--border);
+cursor: pointer;
+transition: transform 0.15s, box-shadow 0.15s;
+}
+.bg-swatch:hover { transform: scale(1.05); }
+.bg-swatch.active-swatch {
+border: 2px solid var(--primary);
+box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+}
+#bgBrushCursor {
+pointer-events: none;
+position: fixed;
+border-radius: 9999px;
+transform: translate(-50%, -50%);
+z-index: 9500;
+display: none;
+}
+.ai-status-pill {
+display: inline-flex;
+align-items: center;
+gap: 0.5rem;
+padding: 0.4rem 0.75rem;
+border-radius: 999px;
+font-size: 0.8rem;
+font-weight: 600;
+background: var(--bg-main);
+border: 1px solid var(--border);
+}
 </style>
 </head>
 <body>
+<div id="bgBrushCursor"></div>
+
 <aside class="sidebar">
 <div class="brand">
 <div class="brand-icon">SNA</div>
@@ -630,12 +677,15 @@ font-style: italic;
 <button class="nav-item" id="btn-tab-watermark" data-tab="watermark"><i class="fa-solid fa-stamp"></i><span>Watermark</span></button>
 <button class="nav-item" id="btn-tab-merge" data-tab="merge"><i class="fa-solid fa-object-ungroup"></i><span>Gabung PDF</span></button>
 <button class="nav-item" id="btn-tab-split" data-tab="split"><i class="fa-solid fa-scissors"></i><span>Split PDF</span></button>
+<button class="nav-item" id="btn-tab-bgremover" data-tab="bgremover"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Hapus Background</span></button>
 </div>
 <div class="sidebar-footer">
 <div style="font-size: 0.75rem; color: var(--text-secondary);">© 2026 IT Support SNA Medika</div>
 </div>
 </aside>
+
 <main class="main-content">
+<!-- TAB 1: EDIT -->
 <div id="content-tab-edit" class="tab-content active">
 <div class="page-header">
 <h1 class="page-title">Tambah Teks & Coret</h1>
@@ -692,6 +742,8 @@ font-style: italic;
 </div>
 </div>
 </div>
+
+<!-- TAB 2: PAGES -->
 <div id="content-tab-pages" class="tab-content">
 <div class="page-header">
 <h1 class="page-title">Manajemen Halaman</h1>
@@ -726,7 +778,7 @@ font-style: italic;
 <div class="col-md-3"><label class="form-label-custom">Sisipkan Setelah</label>
 <select id="insertAfterIndex" class="form-control-custom w-100"></select>
 </div>
-<div class="col-md-2"><label class="form-label-custom">&nbsp;</label>
+<div class="col-md-2"><label class="form-label-custom"> </label>
 <button class="btn-info-custom w-100" id="btn-execute-insert"><i class="fa-solid fa-plus"></i> Sisipkan</button>
 </div>
 </div>
@@ -742,6 +794,8 @@ font-style: italic;
 </div>
 </div>
 </div>
+
+<!-- TAB 3: SIGN -->
 <div id="content-tab-sign" class="tab-content">
 <div class="page-header">
 <h1 class="page-title">Tanda Tangan Digital</h1>
@@ -813,6 +867,8 @@ font-style: italic;
 </div>
 </div>
 </div>
+
+<!-- TAB 4: WATERMARK -->
 <div id="content-tab-watermark" class="tab-content">
 <div class="page-header">
 <h1 class="page-title">Watermark</h1>
@@ -915,6 +971,8 @@ font-style: italic;
 </div>
 </div>
 </div>
+
+<!-- TAB 5: MERGE -->
 <div id="content-tab-merge" class="tab-content">
 <div class="page-header">
 <h1 class="page-title">Gabung PDF</h1>
@@ -947,6 +1005,8 @@ font-style: italic;
 </div>
 </div>
 </div>
+
+<!-- TAB 6: SPLIT -->
 <div id="content-tab-split" class="tab-content">
 <div class="page-header">
 <h1 class="page-title">Split PDF</h1>
@@ -997,7 +1057,134 @@ Halaman Terpilih: <span id="splitSelectedCount">0</span> dari <span id="splitTot
 </div>
 </div>
 </div>
+
+<!-- TAB 7: AI BACKGROUND REMOVER -->
+<div id="content-tab-bgremover" class="tab-content">
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+<div>
+<h1 class="page-title">Hapus Background Gambar</h1>
+<p class="page-subtitle">AI / ML di browser untuk membersihkan latar belakang gambar tanda tangan, stempel, atau foto</p>
+</div>
+<div class="ai-status-pill" id="bgAiStatusPill">
+<span id="bgAiStatusDot" style="width:9px;height:9px;border-radius:50%;background:#f59e0b;display:inline-block;"></span>
+<span id="bgAiStatusText">Memuat Engine AI...</span>
+</div>
+</div>
+
+<div id="bgFileProtocolAlert" class="alert alert-warning d-none mb-4" role="alert">
+<i class="fa-solid fa-triangle-exclamation me-2"></i>
+<strong>Mode Protokol <code>file://</code>:</strong> WebAssembly/Worker AI diblokir jika dibuka langsung tanpa server. Jalankan lewat <strong>localhost / GitHub Pages / Netlify</strong> untuk AI penuh, atau gunakan <strong>Hapus Warna Polos</strong>.
+</div>
+
+<div class="row g-4 align-items-start">
+<div class="col-lg-8">
+<div class="content-card">
+<div class="toolbar justify-content-between">
+<div class="d-flex flex-wrap gap-2">
+<button type="button" class="btn-secondary-custom" id="bgUndoBtn" disabled style="padding:0.5rem 0.9rem;font-size:0.85rem;"><i class="fa-solid fa-rotate-left"></i> Undo</button>
+<button type="button" class="btn-secondary-custom" id="bgResetMaskBtn" disabled style="padding:0.5rem 0.9rem;font-size:0.85rem;"><i class="fa-solid fa-rotate"></i> Reset Koreksi</button>
+<span id="bgMetaBadge" class="badge bg-light text-dark border d-none align-self-center px-3 py-2">0 × 0 px</span>
+</div>
+<button type="button" class="btn-outline-custom" id="bgCompareBtn" disabled style="padding:0.5rem 0.9rem;font-size:0.85rem;"><i class="fa-solid fa-eye"></i> Tahan: Lihat Asli</button>
+</div>
+
+<div id="bgWorkspaceBox" class="position-relative border rounded-3 overflow-hidden d-flex align-items-center justify-content-center" style="min-height: 430px; background: var(--bg-main);">
+<div id="bgEmptyDropzone" class="file-upload-box w-100 m-4">
+<i class="fa-solid fa-cloud-arrow-up"></i>
+<div class="upload-text">Klik atau seret gambar ke sini</div>
+<div class="upload-hint">Mendukung format PNG, JPG, dan WEBP (100% diproses di browser)</div>
+</div>
+
+<div id="bgCanvasWrapper" class="d-none checkerboard-bg border rounded-3 overflow-hidden m-3" style="max-height:65vh;">
+<canvas id="bgDisplayCanvas" style="display:block;max-width:100%;max-height:65vh;width:auto;height:auto;touch-action:none;cursor:crosshair;"></canvas>
+</div>
+
+<div id="bgProcessingOverlay" class="d-none position-absolute top-0 start-0 w-100 h-100 flex-column align-items-center justify-content-center p-4 text-center" style="background:rgba(255,255,255,0.92);backdrop-filter:blur(3px);z-index:20;">
+<div class="spinner-border text-danger mb-3" style="width:2.5rem;height:2.5rem;" role="status"></div>
+<div class="fw-bold fs-6" id="bgProcessingTitle">Memproses Gambar dengan AI...</div>
+<div class="small text-secondary mt-1 mb-3" id="bgProcessingSub">Unduhan pertama model AI akan di-cache oleh browser.</div>
+<div class="progress w-100" style="max-width:300px;height:10px;">
+<div id="bgProgressBar" class="progress-bar bg-danger" style="width:15%;"></div>
+</div>
+<div class="small fw-semibold text-danger mt-2" id="bgProgressText">Menyiapkan...</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="col-lg-4">
+<div class="content-card">
+<div class="card-header-custom mb-3 pb-2">
+<div class="card-header-icon"><i class="fa-solid fa-robot"></i></div>
+<div><div class="card-header-title">1. Sumber & AI</div></div>
+</div>
+<input type="file" id="bgFileInput" accept="image/png,image/jpeg,image/webp" style="display:none;">
+<button type="button" class="btn-primary-custom w-100 mb-2" id="bgUploadNewBtn"><i class="fa-solid fa-upload"></i> Upload Gambar Baru</button>
+<div class="d-flex gap-2">
+<button type="button" class="btn-secondary-custom flex-fill" id="bgRerunAiBtn" disabled style="font-size:0.85rem;padding:0.6rem;">Proses AI</button>
+<button type="button" class="btn-secondary-custom flex-fill" id="bgSolidBtn" disabled style="font-size:0.85rem;padding:0.6rem;">Hapus Warna Polos</button>
+</div>
+<div id="bgToleranceBox" class="mt-3 pt-3 border-top d-none">
+<div class="d-flex justify-content-between small mb-1">
+<span class="fw-semibold text-secondary">Toleransi Warna Polos</span>
+<span class="fw-bold text-danger" id="bgToleranceVal">35</span>
+</div>
+<input type="range" id="bgToleranceSlider" min="5" max="120" value="35">
+</div>
+</div>
+
+<div class="content-card">
+<div class="card-header-custom mb-3 pb-2">
+<div class="card-header-icon"><i class="fa-solid fa-paintbrush"></i></div>
+<div><div class="card-header-title">2. Kuas Koreksi Tepi</div></div>
+</div>
+<div class="d-flex gap-2 mb-3">
+<button type="button" class="btn-danger-custom flex-fill" id="bgModeEraseBtn" disabled style="font-size:0.85rem;padding:0.6rem;">Hapus</button>
+<button type="button" class="btn-secondary-custom flex-fill" id="bgModeRestoreBtn" disabled style="font-size:0.85rem;padding:0.6rem;">Pulihkan</button>
+</div>
+<div class="mb-3">
+<div class="d-flex justify-content-between small mb-1">
+<span class="fw-semibold text-secondary">Ukuran Kuas</span>
+<span class="fw-bold" id="bgBrushSizeLabel">28 px</span>
+</div>
+<input type="range" id="bgBrushSizeSlider" min="5" max="120" value="28">
+</div>
+<div>
+<div class="d-flex justify-content-between small mb-1">
+<span class="fw-semibold text-secondary">Kelembutan Tepi (Feather)</span>
+<span class="fw-bold" id="bgBrushFeatherLabel">30%</span>
+</div>
+<input type="range" id="bgBrushFeatherSlider" min="0" max="90" value="30">
+</div>
+</div>
+
+<div class="content-card">
+<div class="card-header-custom mb-3 pb-2">
+<div class="card-header-icon"><i class="fa-solid fa-fill-drip"></i></div>
+<div><div class="card-header-title">3. Latar & Export</div></div>
+</div>
+<div class="d-flex justify-content-between small mb-2">
+<span class="fw-semibold text-secondary">Warna Latar</span>
+<span class="fw-semibold" id="bgColorLabel">Transparan</span>
+</div>
+<div class="row g-2 mb-3">
+<div class="col-2"><button type="button" class="bg-swatch active-swatch checkerboard-bg" data-bg="transparent" data-name="Transparan" title="Transparan"></button></div>
+<div class="col-2"><button type="button" class="bg-swatch" data-bg="#FFFFFF" data-name="Putih" style="background:#FFFFFF;" title="Putih"></button></div>
+<div class="col-2"><button type="button" class="bg-swatch" data-bg="#DB1514" data-name="Merah Pas Foto" style="background:#DB1514;" title="Merah"></button></div>
+<div class="col-2"><button type="button" class="bg-swatch" data-bg="#0090FF" data-name="Biru Pas Foto" style="background:#0090FF;" title="Biru"></button></div>
+<div class="col-2"><button type="button" class="bg-swatch" data-bg="#111827" data-name="Hitam" style="background:#111827;" title="Hitam"></button></div>
+<div class="col-2"><input type="color" id="bgCustomColor" value="#3b82f6" class="w-100" title="Warna Kustom"></div>
+</div>
+<div class="d-flex gap-2">
+<button type="button" class="btn-primary-custom flex-fill" id="bgDownloadPngBtn" disabled style="font-size:0.85rem;padding:0.65rem;"><i class="fa-solid fa-download"></i> PNG</button>
+<button type="button" class="btn-secondary-custom flex-fill" id="bgDownloadJpgBtn" disabled style="font-size:0.85rem;padding:0.65rem;"><i class="fa-solid fa-download"></i> JPG</button>
+</div>
+</div>
+</div>
+</div>
+</div>
 </main>
+
 <div id="custom-popup-overlay" class="popup-overlay">
 <div class="popup-box">
 <div id="popup-icon-container" style="font-size: 3rem; margin-bottom: 1rem;"></div>
@@ -1006,6 +1193,7 @@ Halaman Terpilih: <span id="splitSelectedCount">0</span> dari <span id="splitTot
 <div id="popup-btn-container" style="display: flex; gap: 0.75rem; justify-content: center;"></div>
 </div>
 </div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script>
@@ -1033,19 +1221,10 @@ const ELEMENT_PADDING = 4;
 // ============================================================
 // ⚙️ KONSTANTA KALIBRASI - UBAH NILAI INI SESUAI KEBUTUHAN
 // ============================================================
-
-// Kalibrasi untuk TEKS (Tambah Teks)
-// TEXT_OFFSET_X: positif = geser KANAN, negatif = geser KIRI
-// TEXT_OFFSET_Y: positif = geser BAWAH di PDF, negatif = geser ATAS di PDF
-const TEXT_OFFSET_X = 0;   // Geser horizontal teks (default 0)
-const TEXT_OFFSET_Y = -5;  // Geser vertikal teks (negatif = ke atas, karena teks turun)
-
-// Kalibrasi untuk CORETAN
-// STRIKE_OFFSET_X: positif = geser KANAN, negatif = geser KIRI
-// STRIKE_OFFSET_Y: positif = geser BAWAH di PDF, negatif = geser ATAS di PDF
-const STRIKE_OFFSET_X = -10;  // Geser kiri 3 unit PDF
-const STRIKE_OFFSET_Y = 11;  // Geser atas 12 unit PDF
-
+const TEXT_OFFSET_X = 3;
+const TEXT_OFFSET_Y = -5;
+const STRIKE_OFFSET_X = -10;
+const STRIKE_OFFSET_Y = 11;
 // ============================================================
 
 function rgbToHex(rgb) {
@@ -1059,17 +1238,6 @@ function rgbToHex(rgb) {
         return `#${r}${g}${b}`;
     }
     return '#000000';
-}
-
-function getContainerPadding() {
-    const container = document.getElementById('edit-canvas-container');
-    const style = window.getComputedStyle(container);
-    return {
-        paddingLeft: parseFloat(style.paddingLeft) || 0,
-        paddingTop: parseFloat(style.paddingTop) || 0,
-        paddingRight: parseFloat(style.paddingRight) || 0,
-        paddingBottom: parseFloat(style.paddingBottom) || 0
-    };
 }
 
 function hexToRgbNormalized(hex) {
@@ -1192,10 +1360,6 @@ document.getElementById('btn-select-all').addEventListener('click', selectAllPag
 document.getElementById('btn-deselect-all').addEventListener('click', deselectAllPages);
 document.getElementById('btn-execute-split').addEventListener('click', executeSplitPDF);
 document.getElementById('btn-cancel-split').addEventListener('click', cancelSplitProcess);
-
-console.log("SNA PDF Editor - Beta 2 siap digunakan.");
-console.log("🎯 Kalibrasi Teks:", { x: TEXT_OFFSET_X, y: TEXT_OFFSET_Y });
-console.log("🎯 Kalibrasi Coretan:", { x: STRIKE_OFFSET_X, y: STRIKE_OFFSET_Y });
 });
 
 function switchTab(tabName) {
@@ -1205,6 +1369,10 @@ const activeBtn = document.getElementById('btn-tab-' + tabName);
 const activeContent = document.getElementById('content-tab-' + tabName);
 if (activeBtn) activeBtn.classList.add('active');
 if (activeContent) activeContent.classList.add('active');
+if (tabName !== 'bgremover') {
+const cursor = document.getElementById('bgBrushCursor');
+if (cursor) cursor.style.display = 'none';
+}
 }
 
 function showPopup(type, title, message, buttons = []) {
@@ -1465,7 +1633,6 @@ recreateTextBox(tbData);
 }
 initStrikeDrawing(strikeCanvas);
 redrawStrikesForPage(pageIndex);
-editCurrentCanvas = canvas;
 }
 
 function navigateEditPage(direction) {
@@ -1541,43 +1708,36 @@ makeTextInteractive(div, resizer, rotateHandle, textarea);
 
 function initStrikeDrawing(canvas) {
     const ctx = canvas.getContext('2d');
-    
     function getCanvasScale() {
         const rect = canvas.getBoundingClientRect();
-        return {
-            scaleX: canvas.width / rect.width,
-            scaleY: canvas.height / rect.height
-        };
+        return { scaleX: canvas.width / rect.width, scaleY: canvas.height / rect.height };
     }
-    
     canvas.onmousedown = function(e) {
         if (e.target !== canvas) return;
         document.querySelectorAll('.draggable-text-box').forEach(b => b.classList.remove('active-focus'));
         activeTextBox = null; isDrawing = true;
         const rect = canvas.getBoundingClientRect();
-        const scale = getCanvasScale();
-        startX = (e.clientX - rect.left) * scale.scaleX;
-        startY = (e.clientY - rect.top) * scale.scaleY;
+        const sc = getCanvasScale();
+        startX = (e.clientX - rect.left) * sc.scaleX;
+        startY = (e.clientY - rect.top) * sc.scaleY;
     };
-    
     canvas.onmousemove = function(e) {
         if (!isDrawing) return;
         const rect = canvas.getBoundingClientRect();
-        const scale = getCanvasScale();
-        const currentX = (e.clientX - rect.left) * scale.scaleX;
-        const currentY = (e.clientY - rect.top) * scale.scaleY;
+        const sc = getCanvasScale();
+        const currentX = (e.clientX - rect.left) * sc.scaleX;
+        const currentY = (e.clientY - rect.top) * sc.scaleY;
         redrawStrikesForPage(editCurrentPageIndex);
         ctx.strokeStyle = currentStrikeColor; ctx.lineWidth = 3; ctx.beginPath();
         let midY = (startY + currentY) / 2;
         ctx.moveTo(Math.min(startX, currentX), midY); ctx.lineTo(Math.max(startX, currentX), midY); ctx.stroke();
     };
-    
     canvas.onmouseup = function(e) {
         if (!isDrawing) return; isDrawing = false;
         const rect = canvas.getBoundingClientRect();
-        const scale = getCanvasScale();
-        const endX = (e.clientX - rect.left) * scale.scaleX;
-        const endY = (e.clientY - rect.top) * scale.scaleY;
+        const sc = getCanvasScale();
+        const endX = (e.clientX - rect.left) * sc.scaleX;
+        const endY = (e.clientY - rect.top) * sc.scaleY;
         let midY = (startY + endY) / 2;
         const strike = { x1: Math.min(startX, endX), x2: Math.max(startX, endX), y: midY, color: currentStrikeColor };
         strikeActions.push(strike);
@@ -1585,7 +1745,6 @@ function initStrikeDrawing(canvas) {
         editPageEdits[editCurrentPageIndex].strikes.push(strike);
         actionHistory.push({ type: 'strike', pageIndex: editCurrentPageIndex });
     };
-    
     canvas.onmouseleave = function() { if (isDrawing) { isDrawing = false; redrawStrikesForPage(editCurrentPageIndex); } };
 }
 
@@ -1657,10 +1816,10 @@ document.onmouseup = closeRotateElement;
 document.onmousemove = function(moveEvent) {
 moveEvent.preventDefault();
 const radians = Math.atan2(moveEvent.clientY - centerY, moveEvent.clientX - centerX);
-let degrees = (radians * (180 / Math.PI)) + 90;
-if (degrees < 0) degrees += 360;
-elmnt.dataset.rotation = Math.round(degrees);
-elmnt.style.transform = `rotate(${Math.round(degrees)}deg)`;
+let deg = (radians * (180 / Math.PI)) + 90;
+if (deg < 0) deg += 360;
+elmnt.dataset.rotation = Math.round(deg);
+elmnt.style.transform = `rotate(${Math.round(deg)}deg)`;
 };
 };
 function closeRotateElement() { document.onmouseup = null; document.onmousemove = null; }
@@ -1673,190 +1832,88 @@ if (lastAction.type === 'strike') {
 const pageData = editPageEdits[lastAction.pageIndex];
 if (pageData && pageData.strikes.length > 0) {
 pageData.strikes.pop();
-if (lastAction.pageIndex === editCurrentPageIndex) {
-redrawStrikesForPage(editCurrentPageIndex);
-}
+if (lastAction.pageIndex === editCurrentPageIndex) redrawStrikesForPage(editCurrentPageIndex);
 }
 } else if (lastAction.type === 'text') {
 const textBoxes = document.querySelectorAll('.draggable-text-box');
-if (textBoxes.length > 0) {
-textBoxes[textBoxes.length - 1].remove();
-}
+if (textBoxes.length > 0) textBoxes[textBoxes.length - 1].remove();
 const pageData = editPageEdits[lastAction.pageIndex];
-if (pageData && pageData.textBoxesData.length > 0) {
-pageData.textBoxesData.pop();
-}
+if (pageData && pageData.textBoxesData.length > 0) pageData.textBoxesData.pop();
 }
 }
 }
 function clearAllEdits() {
-for (let i = 0; i < editTotalPages; i++) {
-editPageEdits[i] = { strikes: [], textBoxesData: [] };
-}
+for (let i = 0; i < editTotalPages; i++) editPageEdits[i] = { strikes: [], textBoxesData: [] };
 actionHistory = [];
 redrawStrikesForPage(editCurrentPageIndex);
 document.querySelectorAll('.draggable-text-box').forEach(el => el.remove());
 }
 
-// ===== PERBAIKAN FINAL: Proses download dengan kalibrasi TEKS =====
 async function processAndDownloadEditedPDF() {
     saveCurrentPageState();
-    
     let hasEdits = false;
     for (let i = 0; i < editTotalPages; i++) {
         const pageData = editPageEdits[i];
-        if (pageData && (pageData.strikes.length > 0 || pageData.textBoxesData.length > 0)) {
-            hasEdits = true;
-            break;
-        }
+        if (pageData && (pageData.strikes.length > 0 || pageData.textBoxesData.length > 0)) { hasEdits = true; break; }
     }
-    
-    if (!hasEdits) { 
-        showPopup('error', 'Perhatian', 'Belum ada coretan atau teks yang ditambahkan!', [{ text: 'OK', class: 'btn-primary-custom' }]); 
-        return; 
-    }
-    
+    if (!hasEdits) { showPopup('error', 'Perhatian', 'Belum ada coretan atau teks yang ditambahkan!', [{ text: 'OK', class: 'btn-primary-custom' }]); return; }
     showPopup('loading', 'Memproses PDF', 'Menyimpan teks & coretan dari semua halaman...', []);
-    
     try {
         await new Promise(resolve => setTimeout(resolve, 100));
-        
         const { PDFDocument, rgb, degrees } = PDFLib;
         const pdfDocLib = await PDFDocument.load(editPdfArrayBuffer);
         const pages = pdfDocLib.getPages();
-        
         const canvas = document.getElementById('edit-pdf-canvas');
         const container = document.getElementById('edit-canvas-container');
-        
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
-        
+        const canvasWidth = canvas.width, canvasHeight = canvas.height;
         const containerStyle = window.getComputedStyle(container);
         const paddingLeft = parseFloat(containerStyle.paddingLeft) || 0;
         const paddingTop = parseFloat(containerStyle.paddingTop) || 0;
-        
-        console.log('=== DIMENSI REFERENSI ===');
-        console.log('Canvas internal (width x height):', canvasWidth, 'x', canvasHeight);
-        console.log('Container padding:', { paddingLeft, paddingTop });
-        console.log('🎯 Text offset calibration:', { x: TEXT_OFFSET_X, y: TEXT_OFFSET_Y });
-        console.log('🎯 Strike offset calibration:', { x: STRIKE_OFFSET_X, y: STRIKE_OFFSET_Y });
-        
+
         for (let pageIndex = 0; pageIndex < pages.length; pageIndex++) {
             const page = pages[pageIndex];
             const { width: pdfWidth, height: pdfHeight } = page.getSize();
-            
-            console.log(`\n=== PAGE ${pageIndex} ===`);
-            console.log('PDF size:', { pdfWidth, pdfHeight });
-            
             const pageData = editPageEdits[pageIndex];
             if (!pageData) continue;
-            
-            // ===== PROSES CORETAN =====
+
             if (pageData.strikes && pageData.strikes.length > 0) {
-                console.log(`Processing ${pageData.strikes.length} strikes`);
-                pageData.strikes.forEach((action, idx) => {
-                    let x1Pdf = (action.x1 / canvasWidth) * pdfWidth;
-                    let x2Pdf = (action.x2 / canvasWidth) * pdfWidth;
-                    let yPdf = pdfHeight - ((action.y / canvasHeight) * pdfHeight);
-                    
-                    // Terapkan offset kalibrasi untuk coretan
-                    x1Pdf += STRIKE_OFFSET_X;
-                    x2Pdf += STRIKE_OFFSET_X;
-                    yPdf += STRIKE_OFFSET_Y;
-                    
-                    const colorHex = rgbToHex(action.color);
-                    const c = hexToRgbNormalized(colorHex);
-                    
-                    console.log(`Strike ${idx}: canvas(${action.x1.toFixed(1)}, ${action.y.toFixed(1)}) -> PDF(${x1Pdf.toFixed(2)}, ${yPdf.toFixed(2)})`);
-                    
-                    page.drawLine({ 
-                        start: { x: x1Pdf, y: yPdf }, 
-                        end: { x: x2Pdf, y: yPdf }, 
-                        thickness: 2.5, 
-                        color: rgb(c.r, c.g, c.b),
-                        opacity: 0.85
-                    });
+                pageData.strikes.forEach(action => {
+                    let x1Pdf = (action.x1 / canvasWidth) * pdfWidth + STRIKE_OFFSET_X;
+                    let x2Pdf = (action.x2 / canvasWidth) * pdfWidth + STRIKE_OFFSET_X;
+                    let yPdf = pdfHeight - ((action.y / canvasHeight) * pdfHeight) + STRIKE_OFFSET_Y;
+                    const c = hexToRgbNormalized(rgbToHex(action.color));
+                    page.drawLine({ start: { x: x1Pdf, y: yPdf }, end: { x: x2Pdf, y: yPdf }, thickness: 2.5, color: rgb(c.r, c.g, c.b), opacity: 0.85 });
                 });
             }
-            
-            // ===== PROSES TEKS DENGAN KALIBRASI =====
+
             if (pageData.textBoxesData && pageData.textBoxesData.length > 0) {
-                console.log(`Processing ${pageData.textBoxesData.length} text boxes`);
-                pageData.textBoxesData.forEach((tbData, idx) => {
+                pageData.textBoxesData.forEach(tbData => {
                     const textValue = tbData.text.trim();
                     if (!textValue) return;
-                    
-                    const leftPx = parseFloat(tbData.left) || 0;
-                    const topPx = parseFloat(tbData.top) || 0;
-                    
-                    const leftOnCanvas = leftPx - paddingLeft;
-                    const topOnCanvas = topPx - paddingTop;
-                    
-                    const textLeftOnCanvas = leftOnCanvas + 4;
-                    const textTopOnCanvas = topOnCanvas + 4;
-                    
-                    // Scale ke koordinat PDF
-                    let xPdf = (textLeftOnCanvas / canvasWidth) * pdfWidth;
-                    const yPdfFromTop = (textTopOnCanvas / canvasHeight) * pdfHeight;
-                    let yPdf = pdfHeight - yPdfFromTop;
-                    
-                    // ===== TERAPKAN OFFSET KALIBRASI TEKS =====
-                    xPdf += TEXT_OFFSET_X;
-                    yPdf += TEXT_OFFSET_Y;
-                    
+                    const leftOnCanvas = (parseFloat(tbData.left) || 0) - paddingLeft + 4;
+                    const topOnCanvas = (parseFloat(tbData.top) || 0) - paddingTop + 4;
+                    let xPdf = (leftOnCanvas / canvasWidth) * pdfWidth + TEXT_OFFSET_X;
+                    let yPdf = pdfHeight - ((topOnCanvas / canvasHeight) * pdfHeight) + TEXT_OFFSET_Y;
                     const fontSizePx = parseFloat(tbData.fontSize) || 14;
                     const fontPdfSize = (fontSizePx / canvasHeight) * pdfHeight;
-                    
-                    const colorHex = rgbToHex(tbData.color || '#dc3545');
-                    const c = hexToRgbNormalized(colorHex);
-                    
+                    const c = hexToRgbNormalized(rgbToHex(tbData.color || '#dc3545'));
                     const rotationAngle = parseInt(tbData.rotation || '0');
                     const baselineOffset = fontPdfSize * 0.75;
-                    
-                    console.log(`Text ${idx}: "${textValue}"`);
-                    console.log(`  Before offset: (${xPdf.toFixed(2)}, ${yPdf.toFixed(2)})`);
-                    console.log(`  After offset: (${(xPdf + TEXT_OFFSET_X).toFixed(2)}, ${(yPdf + TEXT_OFFSET_Y).toFixed(2)})`);
-                    console.log(`  Final Y (with baseline): ${(yPdf - baselineOffset).toFixed(2)}`);
-                    console.log(`  Color: ${colorHex}`);
-                    
-                    page.drawText(textValue, { 
-                        x: xPdf, 
-                        y: yPdf - baselineOffset,
-                        size: Math.max(8, fontPdfSize), 
-                        color: rgb(c.r, c.g, c.b), 
-                        rotate: degrees(rotationAngle),
-                        opacity: 1.0
-                    });
+                    page.drawText(textValue, { x: xPdf, y: yPdf - baselineOffset, size: Math.max(8, fontPdfSize), color: rgb(c.r, c.g, c.b), rotate: degrees(rotationAngle), opacity: 1.0 });
                 });
             }
         }
-        
         const modifiedPdfBytes = await pdfDocLib.save();
         const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
-        const link = document.createElement('a'); 
-        link.href = URL.createObjectURL(blob); 
-        link.download = 'PDF_Hasil_Edit.pdf'; 
-        link.click();
-        
+        const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'PDF_Hasil_Edit.pdf'; link.click();
         closePopup();
-        showPopup('success', 'Berhasil!', 'Dokumen PDF berhasil disimpan dengan semua editan.', [{ 
-            text: 'OK', 
-            class: 'btn-primary-custom', 
-            callback: function() { 
-                document.getElementById('edit-workspace').style.display = 'none'; 
-                document.getElementById('editPdfFile').value = ''; 
-                document.getElementById('editFileName').classList.remove('show'); 
-                editPdfArrayBuffer = null; 
-                editPageEdits = {}; 
-                actionHistory = []; 
-            } 
-        }]);
-        
-    } catch (error) { 
-        closePopup(); 
-        console.error('PDF processing error:', error);
-        showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + error.message, [{ text: 'OK', class: 'btn-primary-custom' }]); 
-    }
+        showPopup('success', 'Berhasil!', 'Dokumen PDF berhasil disimpan dengan semua editan.', [{ text: 'OK', class: 'btn-primary-custom', callback: function() {
+            document.getElementById('edit-workspace').style.display = 'none';
+            document.getElementById('editPdfFile').value = '';
+            document.getElementById('editFileName').classList.remove('show');
+            editPdfArrayBuffer = null; editPageEdits = {}; actionHistory = [];
+        }}]);
+    } catch (error) { closePopup(); showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + error.message, [{ text: 'OK', class: 'btn-primary-custom' }]); }
 }
 
 function cancelEditProcess() {
@@ -1878,22 +1935,12 @@ signTotalPages = pdfDoc.numPages;
 signCurrentPageIndex = 0;
 signPageSignatures = {};
 signaturesList = [];
-for (let i = 0; i < signTotalPages; i++) {
-signPageSignatures[i] = [];
-}
-const fileReadPromises = Array.from(sigInput).map((file, index) => {
-return new Promise((resolve) => {
+for (let i = 0; i < signTotalPages; i++) signPageSignatures[i] = [];
+const fileReadPromises = Array.from(sigInput).map((file, index) => new Promise((resolve) => {
 const reader = new FileReader();
-reader.onload = function(e) {
-signaturesList.push({
-src: e.target.result,
-name: file.name || `TTD ${index + 1}`
-});
-resolve();
-};
+reader.onload = function(e) { signaturesList.push({ src: e.target.result, name: file.name || `TTD ${index + 1}` }); resolve(); };
 reader.readAsDataURL(file);
-});
-});
+}));
 await Promise.all(fileReadPromises);
 populateSignatureDropdown();
 if (signTotalPages > 1) {
@@ -1912,19 +1959,14 @@ const select = document.getElementById('signature-select');
 select.innerHTML = '<option value="">-- Pilih Tanda Tangan --</option>';
 signaturesList.forEach((sig, index) => {
 const option = document.createElement('option');
-option.value = index;
-option.textContent = sig.name;
+option.value = index; option.textContent = sig.name;
 select.appendChild(option);
 });
-if (signaturesList.length > 0) {
-select.value = 0;
-}
+if (signaturesList.length > 0) select.value = 0;
 const info = document.getElementById('signature-info');
-if (signaturesList.length > 0) {
-info.textContent = `${signaturesList.length} tanda tangan tersedia. Pilih dan klik "Tambah di Halaman Ini"`;
-} else {
-info.textContent = 'Upload tanda tangan terlebih dahulu';
-}
+info.textContent = signaturesList.length > 0
+? `${signaturesList.length} tanda tangan tersedia. Pilih dan klik "Tambah di Halaman Ini"`
+: 'Upload tanda tangan terlebih dahulu';
 }
 
 async function renderSignPage(pageIndex) {
@@ -1937,16 +1979,9 @@ document.getElementById('sign-current-page').textContent = pageIndex + 1;
 document.getElementById('sign-prev-page').disabled = pageIndex === 0;
 document.getElementById('sign-next-page').disabled = pageIndex === signTotalPages - 1;
 const btnCopy = document.getElementById('btn-copy-from-previous');
-if (pageIndex === 0 || !signPageSignatures[pageIndex - 1] || signPageSignatures[pageIndex - 1].length === 0) {
-btnCopy.disabled = true;
-} else {
-btnCopy.disabled = false;
-}
+btnCopy.disabled = (pageIndex === 0 || !signPageSignatures[pageIndex - 1] || signPageSignatures[pageIndex - 1].length === 0);
 document.querySelectorAll('.draggable-img').forEach(el => el.remove());
-const pageSigs = signPageSignatures[pageIndex] || [];
-pageSigs.forEach(sigData => {
-recreateSignature(sigData);
-});
+(signPageSignatures[pageIndex] || []).forEach(sigData => recreateSignature(sigData));
 }
 
 function navigateSignPage(direction) {
@@ -1961,13 +1996,7 @@ function saveCurrentSignPageState() {
 const signaturesData = [];
 document.querySelectorAll('.draggable-img').forEach(el => {
 const img = el.querySelector('img');
-signaturesData.push({
-imgSrc: img.src,
-left: el.offsetLeft + 'px',
-top: el.offsetTop + 'px',
-width: el.offsetWidth + 'px',
-height: el.offsetHeight + 'px'
-});
+signaturesData.push({ imgSrc: img.src, left: el.style.left || (el.offsetLeft + 'px'), top: el.style.top || (el.offsetTop + 'px'), width: el.style.width || (el.offsetWidth + 'px'), height: el.style.height || (el.offsetHeight + 'px') });
 });
 signPageSignatures[signCurrentPageIndex] = signaturesData;
 }
@@ -1976,198 +2005,108 @@ function recreateSignature(data) {
 const container = document.getElementById('sign-canvas-container');
 const div = document.createElement('div');
 div.className = 'draggable-img';
-div.style.left = (parseFloat(data.left) - CONTAINER_PADDING) + 'px';
-div.style.top = (parseFloat(data.top) - CONTAINER_PADDING) + 'px';
-div.style.width = (parseFloat(data.width) - ELEMENT_PADDING * 2) + 'px';
-div.style.height = (parseFloat(data.height) - ELEMENT_PADDING * 2) + 'px';
-const img = document.createElement('img');
-img.src = data.imgSrc;
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.className = 'delete-btn';
-btn.innerHTML = '×';
+div.style.left = data.left; div.style.top = data.top; div.style.width = data.width; div.style.height = data.height;
+const img = document.createElement('img'); img.src = data.imgSrc;
+const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'delete-btn'; btn.innerHTML = '×';
 btn.onclick = function(e) { e.stopPropagation(); div.remove(); };
-const resizer = document.createElement('div');
-resizer.className = 'resizer-se';
-div.appendChild(btn);
-div.appendChild(img);
-div.appendChild(resizer);
+const resizer = document.createElement('div'); resizer.className = 'resizer-se';
+div.appendChild(btn); div.appendChild(img); div.appendChild(resizer);
 container.appendChild(div);
 makeInteractive(div, resizer);
 }
 
 function addSignatureToCurrentPage() {
-const select = document.getElementById('signature-select');
-const selectedIndex = select.value;
+const selectedIndex = document.getElementById('signature-select').value;
 if (selectedIndex === '' || !signaturesList[selectedIndex]) {
-showPopup('error', 'Perhatian', 'Pilih tanda tangan terlebih dahulu dari dropdown!', [{ text: 'OK', class: 'btn-primary-custom' }]);
-return;
+showPopup('error', 'Perhatian', 'Pilih tanda tangan terlebih dahulu dari dropdown!', [{ text: 'OK', class: 'btn-primary-custom' }]); return;
 }
 const sigData = signaturesList[selectedIndex];
 const container = document.getElementById('sign-canvas-container');
 const div = document.createElement('div');
 div.className = 'draggable-img active-focus';
 const canvas = document.getElementById('pdf-canvas');
-const canvasWidth = canvas.width;
-const canvasHeight = canvas.height;
 const defaultWidth = 150;
-div.style.left = (canvasWidth / 2 - 75 + CONTAINER_PADDING) + 'px';
-div.style.top = (canvasHeight / 2 - 50 + CONTAINER_PADDING) + 'px';
+div.style.left = (canvas.width / 2 - 75 + CONTAINER_PADDING) + 'px';
+div.style.top = (canvas.height / 2 - 50 + CONTAINER_PADDING) + 'px';
 div.style.width = defaultWidth + 'px';
-const img = document.createElement('img');
-img.src = sigData.src;
-img.onload = function() {
-const aspectRatio = img.naturalHeight / img.naturalWidth;
-div.style.height = (defaultWidth * aspectRatio) + 'px';
-};
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.className = 'delete-btn';
-btn.innerHTML = '×';
+const img = document.createElement('img'); img.src = sigData.src;
+img.onload = function() { div.style.height = (defaultWidth * (img.naturalHeight / img.naturalWidth)) + 'px'; };
+const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'delete-btn'; btn.innerHTML = '×';
 btn.onclick = function(e) { e.stopPropagation(); div.remove(); };
-const resizer = document.createElement('div');
-resizer.className = 'resizer-se';
-div.appendChild(btn);
-div.appendChild(img);
-div.appendChild(resizer);
+const resizer = document.createElement('div'); resizer.className = 'resizer-se';
+div.appendChild(btn); div.appendChild(img); div.appendChild(resizer);
 container.appendChild(div);
 makeInteractive(div, resizer);
 showPopup('success', 'Berhasil!', `Tanda tangan "${sigData.name}" ditambahkan ke halaman ${signCurrentPageIndex + 1}.`, [{ text: 'OK', class: 'btn-primary-custom' }]);
 }
 
 function copyFromPreviousPage() {
-if (signCurrentPageIndex === 0) {
-showPopup('error', 'Perhatian', 'Tidak ada halaman sebelumnya!', [{ text: 'OK', class: 'btn-primary-custom' }]);
-return;
-}
+if (signCurrentPageIndex === 0) return;
 const previousSigs = signPageSignatures[signCurrentPageIndex - 1];
-if (!previousSigs || previousSigs.length === 0) {
-showPopup('error', 'Perhatian', 'Tidak ada tanda tangan di halaman sebelumnya!', [{ text: 'OK', class: 'btn-primary-custom' }]);
-return;
-}
-const container = document.getElementById('sign-canvas-container');
+if (!previousSigs || previousSigs.length === 0) return;
 document.querySelectorAll('.draggable-img').forEach(el => el.remove());
-previousSigs.forEach(sigData => {
-recreateSignature(sigData);
-});
-showPopup('success', 'Berhasil!', `${previousSigs.length} tanda tangan disalin dari halaman ${signCurrentPageIndex} ke halaman ${signCurrentPageIndex + 1}.`, [{ text: 'OK', class: 'btn-primary-custom' }]);
+previousSigs.forEach(sigData => recreateSignature(sigData));
+showPopup('success', 'Berhasil!', `${previousSigs.length} tanda tangan disalin dari halaman ${signCurrentPageIndex}.`, [{ text: 'OK', class: 'btn-primary-custom' }]);
 }
 
 function applyToAllPages() {
 const currentSigs = signPageSignatures[signCurrentPageIndex];
 if (!currentSigs || currentSigs.length === 0) {
-showPopup('error', 'Perhatian', 'Tidak ada tanda tangan di halaman ini untuk disalin!', [{ text: 'OK', class: 'btn-primary-custom' }]);
-return;
+showPopup('error', 'Perhatian', 'Tidak ada tanda tangan di halaman ini untuk disalin!', [{ text: 'OK', class: 'btn-primary-custom' }]); return;
 }
-showPopup('confirm', 'Terapkan ke Semua Halaman?',
-`Salin ${currentSigs.length} tanda tangan dari halaman ${signCurrentPageIndex + 1} ke SEMUA halaman lainnya?`,
-[
-{
-text: 'Ya, Terapkan',
-class: 'btn-primary-custom',
-callback: function() {
-for (let i = 0; i < signTotalPages; i++) {
-if (i !== signCurrentPageIndex) {
-signPageSignatures[i] = currentSigs.map(sig => ({...sig}));
-}
-}
+showPopup('confirm', 'Terapkan ke Semua Halaman?', `Salin ${currentSigs.length} tanda tangan ke SEMUA halaman lainnya?`, [
+{ text: 'Ya, Terapkan', class: 'btn-primary-custom', callback: function() {
+for (let i = 0; i < signTotalPages; i++) if (i !== signCurrentPageIndex) signPageSignatures[i] = currentSigs.map(sig => ({...sig}));
 showPopup('success', 'Berhasil!', `Tanda tangan diterapkan ke semua ${signTotalPages} halaman.`, [{ text: 'OK', class: 'btn-primary-custom' }]);
-}
-},
+}},
 { text: 'Batal', class: 'btn-secondary-custom', callback: null }
-]
-);
+]);
 }
 
 async function processAndDownloadPDF() {
 try {
 saveCurrentSignPageState();
 let totalSigs = 0;
-for (let i = 0; i < signTotalPages; i++) {
-totalSigs += (signPageSignatures[i] || []).length;
-}
-if (totalSigs === 0) { 
-showPopup('error', 'Perhatian', 'Tidak ada tanda tangan!', [{ text: 'OK', class: 'btn-primary-custom' }]); 
-return; 
-}
-showPopup('loading', 'Memproses', 'Menempelkan tanda tangan ke semua halaman...', []); 
+for (let i = 0; i < signTotalPages; i++) totalSigs += (signPageSignatures[i] || []).length;
+if (totalSigs === 0) { showPopup('error', 'Perhatian', 'Tidak ada tanda tangan!', [{ text: 'OK', class: 'btn-primary-custom' }]); return; }
+showPopup('loading', 'Memproses', 'Menempelkan tanda tangan ke semua halaman...', []);
 await new Promise(resolve => setTimeout(resolve, 100));
-
 const { PDFDocument } = PDFLib;
 const pdfDocLib = await PDFDocument.load(pdfArrayBuffer);
 const pages = pdfDocLib.getPages();
-
 for (let pageIndex = 0; pageIndex < pages.length; pageIndex++) {
 const page = pages[pageIndex];
 const pageSigs = signPageSignatures[pageIndex] || [];
-
 if (pageSigs.length === 0) continue;
-
 const { width: pdfWidth, height: pdfHeight } = page.getSize();
-
 const tempPage = await pdfDoc.getPage(pageIndex + 1);
 const tempViewport = tempPage.getViewport({ scale: scale });
-const canvasWidth = tempViewport.width;
-const canvasHeight = tempViewport.height;
-
 for (let sigData of pageSigs) {
 const leftOnCanvas = parseFloat(sigData.left) - CONTAINER_PADDING;
 const topOnCanvas = parseFloat(sigData.top) - CONTAINER_PADDING;
-
 const elDisplayWidth = parseFloat(sigData.width);
 const elDisplayHeight = parseFloat(sigData.height);
-
-const x = (leftOnCanvas / canvasWidth) * pdfWidth;
-const renderHeight = (elDisplayHeight / canvasHeight) * pdfHeight;
-const y = pdfHeight - ((topOnCanvas / canvasHeight) * pdfHeight) - renderHeight;
-const width = (elDisplayWidth / canvasWidth) * pdfWidth;
-const height = renderHeight;
-
+const x = (leftOnCanvas / tempViewport.width) * pdfWidth;
+const height = (elDisplayHeight / tempViewport.height) * pdfHeight;
+const y = pdfHeight - ((topOnCanvas / tempViewport.height) * pdfHeight) - height;
+const width = (elDisplayWidth / tempViewport.width) * pdfWidth;
 const imgBytes = await fetch(sigData.imgSrc).then(res => res.arrayBuffer());
-let embeddedImage;
-
-if (sigData.imgSrc.includes('data:image/png') || sigData.imgSrc.includes('image/png')) {
-embeddedImage = await pdfDocLib.embedPng(imgBytes);
-} else {
-embeddedImage = await pdfDocLib.embedJpg(imgBytes);
-}
-
-page.drawImage(embeddedImage, { 
-x: x, 
-y: y, 
-width: width, 
-height: height 
-});
+const embeddedImage = (sigData.imgSrc.includes('image/png')) ? await pdfDocLib.embedPng(imgBytes) : await pdfDocLib.embedJpg(imgBytes);
+page.drawImage(embeddedImage, { x, y, width, height });
 }
 }
-
 const modifiedPdfBytes = await pdfDocLib.save();
 const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
-const link = document.createElement('a'); 
-link.href = URL.createObjectURL(blob); 
-link.download = 'PDF_Tertanda_Tangan.pdf'; 
-link.click();
-
+const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'PDF_Tertanda_Tangan.pdf'; link.click();
 closePopup();
-showPopup('success', 'Berhasil!', 'Dokumen PDF berhasil ditandatangani.', [{ 
-text: 'OK', 
-class: 'btn-primary-custom', 
-callback: function() { 
-document.getElementById('workspace').style.display = 'none'; 
-document.getElementById('pdfFile').value = ''; 
-document.getElementById('sigFiles').value = ''; 
-document.getElementById('signPdfFileName').classList.remove('show'); 
-document.getElementById('signImgFileName').classList.remove('show'); 
-document.querySelectorAll('.draggable-img').forEach(el => el.remove()); 
-pdfArrayBuffer = null; 
-signPageSignatures = {}; 
-signaturesList = []; 
-} 
-}]);
-} catch (error) { 
-closePopup(); 
-showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + error.message, [{ text: 'OK', class: 'btn-primary-custom' }]); 
-}
+showPopup('success', 'Berhasil!', 'Dokumen PDF berhasil ditandatangani.', [{ text: 'OK', class: 'btn-primary-custom', callback: function() {
+document.getElementById('workspace').style.display = 'none';
+document.getElementById('pdfFile').value = ''; document.getElementById('sigFiles').value = '';
+document.getElementById('signPdfFileName').classList.remove('show'); document.getElementById('signImgFileName').classList.remove('show');
+document.querySelectorAll('.draggable-img').forEach(el => el.remove());
+pdfArrayBuffer = null; signPageSignatures = {}; signaturesList = [];
+}}]);
+} catch (error) { closePopup(); showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + error.message, [{ text: 'OK', class: 'btn-primary-custom' }]); }
 }
 
 function cancelProcess() {
@@ -2190,15 +2129,13 @@ function elementDrag(e) { e.preventDefault(); elmnt.style.left = (startLeft + e.
 function closeDragElement() { document.onmouseup = null; document.onmousemove = null; }
 resizer.onmousedown = function(e) {
 e.stopPropagation(); e.preventDefault();
-const initialWidth = elmnt.offsetWidth, initialHeight = elmnt.offsetHeight, initialMouseX = e.clientX, initialMouseY = e.clientY;
+const initialWidth = elmnt.offsetWidth, initialHeight = elmnt.offsetHeight, initialMouseX = e.clientX;
 const aspectRatio = initialHeight / initialWidth;
 document.onmouseup = closeResizeElement; document.onmousemove = elementResize;
 function elementResize(e) {
 e.preventDefault();
-const deltaX = e.clientX - initialMouseX;
-const newWidth = initialWidth + deltaX;
-const newHeight = newWidth * aspectRatio;
-if (newWidth > 40 && newWidth < 800) { elmnt.style.width = newWidth + "px"; elmnt.style.height = newHeight + "px"; }
+const newWidth = initialWidth + (e.clientX - initialMouseX);
+if (newWidth > 40 && newWidth < 800) { elmnt.style.width = newWidth + "px"; elmnt.style.height = (newWidth * aspectRatio) + "px"; }
 }
 function closeResizeElement() { document.onmouseup = null; document.onmousemove = null; }
 };
@@ -2206,7 +2143,7 @@ function closeResizeElement() { document.onmouseup = null; document.onmousemove 
 
 async function loadPageManager() {
 const pdfInput = document.getElementById('managePdfFile').files[0];
-if (!pdfInput) { showPopup('error', 'Perhatian', 'Harap pilih file PDF terlebih dahulu!', [{ text: 'OK', class: 'btn-primary-custom' }]); return; }
+if (!pdfInput) return;
 showPopup('loading', 'Memuat Halaman', 'Sedang merender thumbnail...', []);
 try {
 await new Promise(resolve => setTimeout(resolve, 100));
@@ -2221,30 +2158,28 @@ async function renderPageManagerGrid() {
 const gridContainer = document.getElementById('page-manage-grid');
 const insertAfterSelect = document.getElementById('insertAfterIndex');
 gridContainer.innerHTML = ''; insertAfterSelect.innerHTML = '';
-const loadingTask = pdfjsLib.getDocument({ data: managePdfArrayBuffer });
-const pdf = await loadingTask.promise; const numPages = pdf.numPages;
+const pdf = await pdfjsLib.getDocument({ data: managePdfArrayBuffer }).promise;
+const numPages = pdf.numPages;
 const optFirst = document.createElement('option'); optFirst.value = '0'; optFirst.innerText = 'Sebelum Hal. 1'; insertAfterSelect.appendChild(optFirst);
 for (let i = 1; i <= numPages; i++) {
 const page = await pdf.getPage(i); const viewport = page.getViewport({ scale: 0.35 });
-const canvas = document.createElement('canvas'); const context = canvas.getContext('2d');
-canvas.height = viewport.height; canvas.width = viewport.width;
-await page.render({ canvasContext: context, viewport: viewport }).promise;
-const thumbData = canvas.toDataURL();
+const canvas = document.createElement('canvas'); canvas.height = viewport.height; canvas.width = viewport.width;
+await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
 const card = document.createElement('div'); card.className = 'grid-card';
-card.innerHTML = `<span class="grid-card-badge">Hal. ${i}</span>${numPages > 1 ? `<button type="button" class="grid-card-delete" data-page-index="${i - 1}">×</button>` : ''}<img src="${thumbData}" alt="Hal ${i}"><div style="font-size: 0.875rem; font-weight: 600; color: var(--text-secondary);">Halaman ${i}</div>`;
+card.innerHTML = `<span class="grid-card-badge">Hal. ${i}</span>${numPages > 1 ? `<button type="button" class="grid-card-delete" data-page-index="${i - 1}">×</button>` : ''}<img src="${canvas.toDataURL()}" alt="Hal ${i}"><div style="font-size: 0.875rem; font-weight: 600; color: var(--text-secondary);">Halaman ${i}</div>`;
 gridContainer.appendChild(card);
 if (i < numPages) { const opt = document.createElement('option'); opt.value = i; opt.innerText = `Setelah Hal. ${i}`; insertAfterSelect.appendChild(opt); }
 }
-gridContainer.querySelectorAll('.grid-card-delete').forEach(delBtn => { delBtn.addEventListener('click', function() { deletePage(parseInt(this.getAttribute('data-page-index'))); }); });
+gridContainer.querySelectorAll('.grid-card-delete').forEach(delBtn => delBtn.addEventListener('click', () => deletePage(parseInt(delBtn.getAttribute('data-page-index')))));
 const optLast = document.createElement('option'); optLast.value = numPages; optLast.innerText = `Setelah Hal. ${numPages}`; insertAfterSelect.appendChild(optLast); insertAfterSelect.value = numPages;
 }
 
 function toggleInsertSourceInput() {
 const type = document.getElementById('insertType').value; const wrapper = document.getElementById('insertSourceWrapper');
 const label = document.getElementById('insertSourceLabel'); const input = document.getElementById('insertSourceFile');
-if (type === 'blank') { wrapper.style.display = 'none'; }
+if (type === 'blank') wrapper.style.display = 'none';
 else if (type === 'pdf') { wrapper.style.display = 'block'; label.innerText = 'Pilih File PDF'; input.accept = 'application/pdf'; }
-else if (type === 'image') { wrapper.style.display = 'block'; label.innerText = 'Pilih Gambar'; input.accept = 'image/*'; }
+else { wrapper.style.display = 'block'; label.innerText = 'Pilih Gambar'; input.accept = 'image/*'; }
 }
 
 async function deletePage(pageIndex) {
@@ -2254,7 +2189,7 @@ showPopup('loading', 'Memproses', 'Menghapus halaman...', []);
 const { PDFDocument } = PDFLib; const pdfDoc = await PDFDocument.load(managePdfArrayBuffer);
 pdfDoc.removePage(pageIndex); managePdfArrayBuffer = await pdfDoc.save();
 await renderPageManagerGrid(); closePopup();
-} }, { text: 'Batal', class: 'btn-secondary-custom', callback: null }
+}}, { text: 'Batal', class: 'btn-secondary-custom', callback: null }
 ]);
 }
 
@@ -2265,16 +2200,16 @@ if ((type === 'pdf' || type === 'image') && !sourceFileInput) { showPopup('error
 showPopup('loading', 'Menyisipkan', 'Mohon tunggu...', []);
 try {
 const { PDFDocument } = PDFLib; const pdfDoc = await PDFDocument.load(managePdfArrayBuffer);
-if (type === 'blank') { pdfDoc.insertPage(insertAfter, [595.28, 841.89]); }
+if (type === 'blank') pdfDoc.insertPage(insertAfter, [595.28, 841.89]);
 else if (type === 'pdf') {
-const arrayBuf = await sourceFileInput.arrayBuffer(); const externalPdf = await PDFDocument.load(arrayBuf);
+const externalPdf = await PDFDocument.load(await sourceFileInput.arrayBuffer());
 const copiedPages = await pdfDoc.copyPages(externalPdf, externalPdf.getPageIndices());
-let currentIndex = insertAfter; for (let p of copiedPages) { pdfDoc.insertPage(currentIndex, p); currentIndex++; }
-} else if (type === 'image') {
-const arrayBuf = await sourceFileInput.arrayBuffer(); let embeddedImage;
-if (sourceFileInput.type === 'image/png') { embeddedImage = await pdfDoc.embedPng(arrayBuf); } else { embeddedImage = await pdfDoc.embedJpg(arrayBuf); }
-const newPage = pdfDoc.insertPage(insertAfter, [595.28, 841.89]); const imgDims = embeddedImage.scaleToFit(500, 750);
-newPage.drawImage(embeddedImage, { x: (595.28 - imgDims.width) / 2, y: (841.89 - imgDims.height) / 2, width: imgDims.width, height: imgDims.height });
+let idx = insertAfter; for (let p of copiedPages) { pdfDoc.insertPage(idx, p); idx++; }
+} else {
+const arrayBuf = await sourceFileInput.arrayBuffer();
+const embeddedImage = sourceFileInput.type === 'image/png' ? await pdfDoc.embedPng(arrayBuf) : await pdfDoc.embedJpg(arrayBuf);
+const newPage = pdfDoc.insertPage(insertAfter, [595.28, 841.89]); const dims = embeddedImage.scaleToFit(500, 750);
+newPage.drawImage(embeddedImage, { x: (595.28 - dims.width) / 2, y: (841.89 - dims.height) / 2, width: dims.width, height: dims.height });
 }
 managePdfArrayBuffer = await pdfDoc.save(); await renderPageManagerGrid(); document.getElementById('insertSourceFile').value = '';
 closePopup(); showPopup('success', 'Berhasil!', 'Halaman baru ditambahkan.', [{ text: 'OK', class: 'btn-primary-custom' }]);
@@ -2285,7 +2220,9 @@ async function processAndDownloadManagedPDF() {
 showPopup('loading', 'Menyiapkan', 'Mengompilasi dokumen...', []); await new Promise(resolve => setTimeout(resolve, 100));
 const blob = new Blob([managePdfArrayBuffer], { type: 'application/pdf' });
 const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'PDF_Manajemen_Halaman.pdf'; link.click();
-closePopup(); showPopup('success', 'Berhasil!', 'Dokumen PDF telah diunduh.', [{ text: 'OK', class: 'btn-primary-custom', callback: function() { document.getElementById('page-manager-workspace').style.display = 'none'; document.getElementById('managePdfFile').value = ''; document.getElementById('managerFileName').classList.remove('show'); managePdfArrayBuffer = null; } }]);
+closePopup(); showPopup('success', 'Berhasil!', 'Dokumen PDF telah diunduh.', [{ text: 'OK', class: 'btn-primary-custom', callback: function() {
+document.getElementById('page-manager-workspace').style.display = 'none'; document.getElementById('managePdfFile').value = ''; document.getElementById('managerFileName').classList.remove('show'); managePdfArrayBuffer = null;
+}}]);
 }
 
 function cancelPageManageProcess() {
@@ -2297,7 +2234,7 @@ showPopup('confirm', 'Batalkan?', 'Batalkan manajemen halaman?', [
 
 async function handleMergeFilesSelect(input) {
 if (input.files && input.files.length > 0) {
-for (let file of Array.from(input.files)) { selectedMergeFiles.push({ file: file, thumbnail: '' }); }
+for (let file of Array.from(input.files)) selectedMergeFiles.push({ file, thumbnail: '' });
 await renderMergeFileGrid();
 }
 }
@@ -2314,38 +2251,24 @@ for (let index = 0; index < selectedMergeFiles.length; index++) {
 let item = selectedMergeFiles[index];
 if (!item.thumbnail) {
 try {
-const buffer = await item.file.arrayBuffer();
-const loadingTask = pdfjsLib.getDocument({ data: buffer });
-const pdf = await loadingTask.promise; const page = await pdf.getPage(1);
-const viewport = page.getViewport({ scale: 0.4 });
-const canvas = document.createElement('canvas'); const context = canvas.getContext('2d');
-canvas.height = viewport.height; canvas.width = viewport.width;
-await page.render({ canvasContext: context, viewport: viewport }).promise;
+const pdf = await pdfjsLib.getDocument({ data: await item.file.arrayBuffer() }).promise;
+const page = await pdf.getPage(1); const viewport = page.getViewport({ scale: 0.4 });
+const canvas = document.createElement('canvas'); canvas.height = viewport.height; canvas.width = viewport.width;
+await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
 item.thumbnail = canvas.toDataURL();
 } catch (e) { item.thumbnail = 'https://via.placeholder.com/150?text=PDF'; }
 }
 const card = document.createElement('div'); card.className = 'grid-card merge-card'; card.setAttribute('draggable', 'true'); card.dataset.index = index;
 card.innerHTML = `<span class="grid-card-badge">${index + 1}</span><button type="button" class="grid-card-delete" data-merge-index="${index}">×</button><img src="${item.thumbnail}" alt="Thumbnail"><div style="font-size: 0.75rem; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.file.name}</div>`;
-card.addEventListener('dragstart', function(e) { draggedIndex = index; card.classList.add('dragging'); });
-card.addEventListener('dragend', function(e) { card.classList.remove('dragging'); draggedIndex = null; document.querySelectorAll('.merge-card').forEach(c => c.classList.remove('merge-card-over')); });
-card.addEventListener('dragover', function(e) { e.preventDefault(); });
-card.addEventListener('dragenter', function(e) { e.preventDefault(); if (draggedIndex !== index) card.classList.add('merge-card-over'); });
-card.addEventListener('dragleave', function(e) { card.classList.remove('merge-card-over'); });
-card.addEventListener('drop', function(e) {
-e.preventDefault();
-if (draggedIndex !== null && draggedIndex !== index) {
-const movedItem = selectedMergeFiles.splice(draggedIndex, 1)[0];
-selectedMergeFiles.splice(index, 0, movedItem); renderMergeFileGrid();
-}
-});
+card.addEventListener('dragstart', () => { draggedIndex = index; card.classList.add('dragging'); });
+card.addEventListener('dragend', () => { card.classList.remove('dragging'); draggedIndex = null; document.querySelectorAll('.merge-card').forEach(c => c.classList.remove('merge-card-over')); });
+card.addEventListener('dragover', e => e.preventDefault());
+card.addEventListener('dragenter', e => { e.preventDefault(); if (draggedIndex !== index) card.classList.add('merge-card-over'); });
+card.addEventListener('dragleave', () => card.classList.remove('merge-card-over'));
+card.addEventListener('drop', e => { e.preventDefault(); if (draggedIndex !== null && draggedIndex !== index) { const moved = selectedMergeFiles.splice(draggedIndex, 1)[0]; selectedMergeFiles.splice(index, 0, moved); renderMergeFileGrid(); } });
 gridContainer.appendChild(card);
 }
-gridContainer.querySelectorAll('.grid-card-delete').forEach(rmBtn => {
-rmBtn.addEventListener('click', function(e) {
-e.stopPropagation(); const mIdx = parseInt(this.getAttribute('data-merge-index'));
-selectedMergeFiles.splice(mIdx, 1); renderMergeFileGrid();
-});
-});
+gridContainer.querySelectorAll('.grid-card-delete').forEach(rmBtn => rmBtn.addEventListener('click', e => { e.stopPropagation(); selectedMergeFiles.splice(parseInt(rmBtn.getAttribute('data-merge-index')), 1); renderMergeFileGrid(); }));
 }
 
 async function mergePDFs() {
@@ -2355,13 +2278,11 @@ try {
 await new Promise(resolve => setTimeout(resolve, 100));
 const { PDFDocument } = PDFLib; const mergedPdf = await PDFDocument.create();
 for (let item of selectedMergeFiles) {
-const fileBuffer = await item.file.arrayBuffer();
-const pdf = await PDFDocument.load(fileBuffer);
-const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
-copiedPages.forEach((page) => mergedPdf.addPage(page));
+const pdf = await PDFDocument.load(await item.file.arrayBuffer());
+const copied = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+copied.forEach(p => mergedPdf.addPage(p));
 }
-const mergedPdfBytes = await mergedPdf.save();
-const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+const blob = new Blob([await mergedPdf.save()], { type: 'application/pdf' });
 const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'PDF_Gabungan.pdf'; link.click();
 closePopup();
 showPopup('success', 'Berhasil!', 'File PDF berhasil digabungkan.', [{ text: 'OK', class: 'btn-primary-custom', callback: function() { document.getElementById('mergeFiles').value = ''; document.getElementById('mergeFileName').classList.remove('show'); selectedMergeFiles = []; renderMergeFileGrid(); } }]);
@@ -2369,26 +2290,20 @@ showPopup('success', 'Berhasil!', 'File PDF berhasil digabungkan.', [{ text: 'OK
 }
 
 function cancelMergeProcess() {
-showPopup('confirm', 'Batalkan Gabung PDF?', 'Apakah Anda yakin ingin membatalkan dan mereset daftar file?', [
-{ text: 'Ya, Batalkan', class: 'btn-danger-custom', callback: function() {
-document.getElementById('mergeFiles').value = '';
-document.getElementById('mergeFileName').classList.remove('show');
-selectedMergeFiles = [];
-renderMergeFileGrid();
-}},
+showPopup('confirm', 'Batalkan Gabung PDF?', 'Batalkan dan reset daftar file?', [
+{ text: 'Ya, Batalkan', class: 'btn-danger-custom', callback: function() { document.getElementById('mergeFiles').value = ''; document.getElementById('mergeFileName').classList.remove('show'); selectedMergeFiles = []; renderMergeFileGrid(); } },
 { text: 'Lanjutkan', class: 'btn-secondary-custom', callback: null }
 ]);
 }
 
 async function loadSplitPreview() {
 const pdfInput = document.getElementById('splitPdfFile').files[0];
-if (!pdfInput) { showPopup('error', 'Perhatian', 'Harap pilih file PDF terlebih dahulu!', [{ text: 'OK', class: 'btn-primary-custom' }]); return; }
+if (!pdfInput) return;
 showPopup('loading', 'Memuat Dokumen', 'Sedang merender thumbnail semua halaman...', []);
 try {
 await new Promise(resolve => setTimeout(resolve, 100));
 splitPdfArrayBuffer = await pdfInput.arrayBuffer();
-const loadingTask = pdfjsLib.getDocument({ data: splitPdfArrayBuffer });
-splitPdfDoc = await loadingTask.promise;
+splitPdfDoc = await pdfjsLib.getDocument({ data: splitPdfArrayBuffer }).promise;
 splitTotalPages = splitPdfDoc.numPages;
 document.getElementById('splitTotalPages').textContent = splitTotalPages;
 document.getElementById('splitTotalCount').textContent = splitTotalPages;
@@ -2396,10 +2311,7 @@ await renderSplitPageGrid();
 updateSplitSelectionCount();
 document.getElementById('split-workspace').style.display = 'block';
 closePopup();
-} catch (err) {
-closePopup();
-showPopup('error', 'Gagal Memuat', 'Terjadi kesalahan: ' + err.message, [{ text: 'OK', class: 'btn-primary-custom' }]);
-}
+} catch (err) { closePopup(); showPopup('error', 'Gagal Memuat', 'Terjadi kesalahan: ' + err.message, [{ text: 'OK', class: 'btn-primary-custom' }]); }
 }
 
 async function renderSplitPageGrid() {
@@ -2408,127 +2320,434 @@ gridContainer.innerHTML = '';
 for (let i = 1; i <= splitTotalPages; i++) {
 const card = document.createElement('div');
 card.className = 'split-page-card selected';
-card.dataset.pageIndex = i;
-card.innerHTML = `
-<input type="checkbox" id="split-page-${i}" value="${i}" checked>
-<span class="split-badge">Hal. ${i}</span>
-<span class="check-indicator"><i class="fa-solid fa-check"></i></span>
-<div class="thumbnail-loading">
-<i class="fa-solid fa-spinner"></i> Memuat...
-</div>
-<div class="page-number">Halaman ${i}</div>
-`;
+card.innerHTML = `<input type="checkbox" id="split-page-${i}" value="${i}" checked><span class="split-badge">Hal. ${i}</span><span class="check-indicator"><i class="fa-solid fa-check"></i></span><div class="thumbnail-loading"><i class="fa-solid fa-spinner"></i> Memuat...</div><div class="page-number">Halaman ${i}</div>`;
 gridContainer.appendChild(card);
 card.addEventListener('click', function(e) {
 if (e.target.tagName === 'INPUT') return;
-const checkbox = this.querySelector('input[type="checkbox"]');
-checkbox.checked = !checkbox.checked;
-toggleSplitPageCard(this, checkbox.checked);
+const cb = this.querySelector('input[type="checkbox"]');
+cb.checked = !cb.checked;
+toggleSplitPageCard(this, cb.checked);
 updateSplitSelectionCount();
 });
 try {
-const page = await splitPdfDoc.getPage(i);
-const viewport = page.getViewport({ scale: 0.3 });
-const canvas = document.createElement('canvas');
-const context = canvas.getContext('2d');
-canvas.height = viewport.height;
-canvas.width = viewport.width;
-await page.render({ canvasContext: context, viewport: viewport }).promise;
-const thumbData = canvas.toDataURL();
+const page = await splitPdfDoc.getPage(i); const viewport = page.getViewport({ scale: 0.3 });
+const canvas = document.createElement('canvas'); canvas.height = viewport.height; canvas.width = viewport.width;
+await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+const img = document.createElement('img'); img.src = canvas.toDataURL(); img.className = 'page-thumbnail'; img.alt = `Halaman ${i}`;
 const loadingDiv = card.querySelector('.thumbnail-loading');
-if (loadingDiv) {
-const img = document.createElement('img');
-img.src = thumbData;
-img.className = 'page-thumbnail';
-img.alt = `Halaman ${i}`;
-loadingDiv.replaceWith(img);
-}
+if (loadingDiv) loadingDiv.replaceWith(img);
 } catch (err) {
-console.error(`Gagal render halaman ${i}:`, err);
 const loadingDiv = card.querySelector('.thumbnail-loading');
-if (loadingDiv) {
-loadingDiv.innerHTML = '<i class="fa-solid fa-exclamation-triangle"></i> Gagal';
-}
+if (loadingDiv) loadingDiv.innerHTML = '<i class="fa-solid fa-exclamation-triangle"></i> Gagal';
 }
 }
 }
 
 function toggleSplitPageCard(card, isSelected) {
-if (isSelected) {
-card.classList.add('selected');
-card.querySelector('.check-indicator').innerHTML = '<i class="fa-solid fa-check"></i>';
-} else {
-card.classList.remove('selected');
-card.querySelector('.check-indicator').innerHTML = '';
+card.classList.toggle('selected', isSelected);
+card.querySelector('.check-indicator').innerHTML = isSelected ? '<i class="fa-solid fa-check"></i>' : '';
 }
-}
-
 function updateSplitSelectionCount() {
-const checkedCount = document.querySelectorAll('#split-page-grid input[type="checkbox"]:checked').length;
-document.getElementById('splitSelectedCount').textContent = checkedCount;
+document.getElementById('splitSelectedCount').textContent = document.querySelectorAll('#split-page-grid input[type="checkbox"]:checked').length;
 }
-
 function selectAllPages() {
-document.querySelectorAll('#split-page-grid input[type="checkbox"]').forEach(cb => {
-cb.checked = true;
-toggleSplitPageCard(cb.closest('.split-page-card'), true);
-});
+document.querySelectorAll('#split-page-grid input[type="checkbox"]').forEach(cb => { cb.checked = true; toggleSplitPageCard(cb.closest('.split-page-card'), true); });
 updateSplitSelectionCount();
 }
-
 function deselectAllPages() {
-document.querySelectorAll('#split-page-grid input[type="checkbox"]').forEach(cb => {
-cb.checked = false;
-toggleSplitPageCard(cb.closest('.split-page-card'), false);
-});
+document.querySelectorAll('#split-page-grid input[type="checkbox"]').forEach(cb => { cb.checked = false; toggleSplitPageCard(cb.closest('.split-page-card'), false); });
 updateSplitSelectionCount();
 }
 
 async function executeSplitPDF() {
-const selectedPages = Array.from(document.querySelectorAll('#split-page-grid input[type="checkbox"]:checked'))
-.map(cb => parseInt(cb.value) - 1);
-if (selectedPages.length === 0) {
-showPopup('error', 'Perhatian', 'Harap pilih minimal 1 halaman untuk diekstrak!', [{ text: 'OK', class: 'btn-primary-custom' }]);
-return;
-}
+const selectedPages = Array.from(document.querySelectorAll('#split-page-grid input[type="checkbox"]:checked')).map(cb => parseInt(cb.value) - 1);
+if (selectedPages.length === 0) { showPopup('error', 'Perhatian', 'Harap pilih minimal 1 halaman!', [{ text: 'OK', class: 'btn-primary-custom' }]); return; }
 showPopup('loading', 'Mengekstrak Halaman', `Sedang memproses ${selectedPages.length} halaman...`, []);
 try {
 await new Promise(resolve => setTimeout(resolve, 100));
-const { PDFDocument } = PDFLib;
-const srcDoc = await PDFDocument.load(splitPdfArrayBuffer);
-const newPdf = await PDFDocument.create();
-const copiedPages = await newPdf.copyPages(srcDoc, selectedPages);
-copiedPages.forEach(page => newPdf.addPage(page));
-const pdfBytes = await newPdf.save();
-const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-const link = document.createElement('a');
-link.href = URL.createObjectURL(blob);
-link.download = 'PDF_Split.pdf';
-link.click();
+const { PDFDocument } = PDFLib; const srcDoc = await PDFDocument.load(splitPdfArrayBuffer); const newPdf = await PDFDocument.create();
+(await newPdf.copyPages(srcDoc, selectedPages)).forEach(p => newPdf.addPage(p));
+const blob = new Blob([await newPdf.save()], { type: 'application/pdf' });
+const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'PDF_Split.pdf'; link.click();
 closePopup();
-showPopup('success', 'Berhasil!', `${selectedPages.length} halaman berhasil diekstrak dan diunduh.`, [{ text: 'OK', class: 'btn-primary-custom', callback: function() {
-document.getElementById('split-workspace').style.display = 'none';
-document.getElementById('splitPdfFile').value = '';
-document.getElementById('splitFileName').classList.remove('show');
-splitPdfArrayBuffer = null;
-}}]);
-} catch (err) {
-closePopup();
-showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + err.message, [{ text: 'OK', class: 'btn-primary-custom' }]);
-}
+showPopup('success', 'Berhasil!', `${selectedPages.length} halaman berhasil diekstrak.`, [{ text: 'OK', class: 'btn-primary-custom', callback: function() { document.getElementById('split-workspace').style.display = 'none'; document.getElementById('splitPdfFile').value = ''; document.getElementById('splitFileName').classList.remove('show'); splitPdfArrayBuffer = null; } }]);
+} catch (error) { closePopup(); showPopup('error', 'Gagal', 'Terjadi kesalahan: ' + error.message, [{ text: 'OK', class: 'btn-primary-custom' }]); }
 }
 
 function cancelSplitProcess() {
-showPopup('confirm', 'Batalkan Split?', 'Apakah Anda yakin ingin membatalkan?', [
-{ text: 'Ya, Batalkan', class: 'btn-danger-custom', callback: function() {
-document.getElementById('split-workspace').style.display = 'none';
-document.getElementById('splitPdfFile').value = '';
-document.getElementById('splitFileName').classList.remove('show');
-splitPdfArrayBuffer = null;
-}},
+showPopup('confirm', 'Batalkan Split?', 'Batalkan proses split?', [
+{ text: 'Ya, Batalkan', class: 'btn-danger-custom', callback: function() { document.getElementById('split-workspace').style.display = 'none'; document.getElementById('splitPdfFile').value = ''; document.getElementById('splitFileName').classList.remove('show'); splitPdfArrayBuffer = null; } },
 { text: 'Lanjutkan', class: 'btn-secondary-custom', callback: null }
 ]);
 }
+</script>
+
+<!-- MODUL AI BACKGROUND REMOVER (ESM) -->
+<script type="module">
+const isFileProtocol = window.location.protocol === 'file:';
+const bgAiStatusDot = document.getElementById('bgAiStatusDot');
+const bgAiStatusText = document.getElementById('bgAiStatusText');
+const bgFileProtocolAlert = document.getElementById('bgFileProtocolAlert');
+let removeBackgroundFn = null;
+
+function setBgAiStatus(state, label) {
+  bgAiStatusText.textContent = label;
+  bgAiStatusDot.style.background = state === 'ready' ? '#16a34a' : (state === 'loading' ? '#f59e0b' : '#dc2626');
+}
+
+if (isFileProtocol) {
+  bgFileProtocolAlert.classList.remove('d-none');
+  setBgAiStatus('error', 'Mode Offline (file://)');
+} else {
+  setBgAiStatus('loading', 'Menghubungkan Engine AI...');
+  import('https://esm.sh/@imgly/background-removal@1.4.5')
+    .then(mod => {
+      removeBackgroundFn = mod.removeBackground;
+      setBgAiStatus('ready', 'Engine AI Siap');
+    })
+    .catch(() => setBgAiStatus('error', 'AI Gagal Dimuat'));
+}
+
+const bgFileInput = document.getElementById('bgFileInput');
+const bgWorkspaceBox = document.getElementById('bgWorkspaceBox');
+const bgEmptyDropzone = document.getElementById('bgEmptyDropzone');
+const bgCanvasWrapper = document.getElementById('bgCanvasWrapper');
+const bgDisplayCanvas = document.getElementById('bgDisplayCanvas');
+const bgDisplayCtx = bgDisplayCanvas.getContext('2d');
+const bgBrushCursor = document.getElementById('bgBrushCursor');
+
+const bgOriginalCanvas = document.createElement('canvas');
+const bgOriginalCtx = bgOriginalCanvas.getContext('2d', { willReadFrequently: true });
+const bgFgCanvas = document.createElement('canvas');
+const bgFgCtx = bgFgCanvas.getContext('2d', { willReadFrequently: true });
+
+const bgState = {
+  hasImage: false,
+  fileName: 'hasil-nobg',
+  fileBlob: null,
+  width: 0,
+  height: 0,
+  bgColor: 'transparent',
+  brushMode: 'erase',
+  brushSize: 28,
+  brushFeather: 0.30,
+  isDrawing: false,
+  lastX: 0,
+  lastY: 0,
+  isComparing: false,
+  initialAiData: null,
+  undoStack: []
+};
+
+function updateBgControls() {
+  const en = bgState.hasImage;
+  ['bgRerunAiBtn', 'bgSolidBtn', 'bgResetMaskBtn', 'bgCompareBtn', 'bgModeEraseBtn', 'bgModeRestoreBtn', 'bgDownloadPngBtn', 'bgDownloadJpgBtn']
+    .forEach(id => { document.getElementById(id).disabled = !en; });
+  document.getElementById('bgUndoBtn').disabled = bgState.undoStack.length === 0;
+}
+
+function pushBgUndo() {
+  if (!bgState.hasImage) return;
+  bgState.undoStack.push(bgFgCtx.getImageData(0, 0, bgState.width, bgState.height));
+  if (bgState.undoStack.length > 15) bgState.undoStack.shift();
+  updateBgControls();
+}
+
+function renderBgDisplay() {
+  if (!bgState.hasImage) return;
+  bgDisplayCtx.clearRect(0, 0, bgState.width, bgState.height);
+  if (bgState.isComparing) {
+    bgDisplayCtx.drawImage(bgOriginalCanvas, 0, 0);
+    return;
+  }
+  if (bgState.bgColor !== 'transparent') {
+    bgDisplayCtx.fillStyle = bgState.bgColor;
+    bgDisplayCtx.fillRect(0, 0, bgState.width, bgState.height);
+  }
+  bgDisplayCtx.drawImage(bgFgCanvas, 0, 0);
+}
+
+function loadImgFromBlob(blob) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = e => { URL.revokeObjectURL(url); reject(e); };
+    img.src = url;
+  });
+}
+
+async function handleBgFile(file) {
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    window.showPopup('error', 'Format Tidak Didukung', 'Gunakan file PNG, JPG, atau WEBP.', [{ text: 'OK', class: 'btn-primary-custom' }]);
+    return;
+  }
+  bgState.fileName = file.name.replace(/\.[^/.]+$/, '') || 'hasil-nobg';
+  bgState.fileBlob = file;
+  const img = await loadImgFromBlob(file);
+  bgState.width = img.naturalWidth;
+  bgState.height = img.naturalHeight;
+  [bgOriginalCanvas, bgFgCanvas, bgDisplayCanvas].forEach(c => { c.width = bgState.width; c.height = bgState.height; });
+  bgOriginalCtx.clearRect(0, 0, bgState.width, bgState.height);
+  bgOriginalCtx.drawImage(img, 0, 0);
+  bgFgCtx.clearRect(0, 0, bgState.width, bgState.height);
+  bgFgCtx.drawImage(img, 0, 0);
+  bgState.hasImage = true;
+  bgState.undoStack = [];
+  bgState.initialAiData = null;
+  updateBgControls();
+  bgEmptyDropzone.classList.add('d-none');
+  bgCanvasWrapper.classList.remove('d-none');
+  const badge = document.getElementById('bgMetaBadge');
+  badge.classList.remove('d-none');
+  badge.textContent = `${bgState.width} × ${bgState.height} px`;
+  renderBgDisplay();
+
+  if (removeBackgroundFn && !isFileProtocol) {
+    await runBgAi();
+  } else {
+    document.getElementById('bgToleranceBox').classList.remove('d-none');
+  }
+}
+
+async function runBgAi() {
+  if (!bgState.fileBlob || !removeBackgroundFn) return;
+  const overlay = document.getElementById('bgProcessingOverlay');
+  const bar = document.getElementById('bgProgressBar');
+  const text = document.getElementById('bgProgressText');
+  overlay.classList.remove('d-none'); overlay.classList.add('d-flex');
+  bar.style.width = '15%'; text.textContent = 'Memulai segmentasi AI...';
+  try {
+    const outBlob = await removeBackgroundFn(bgState.fileBlob, {
+      progress: (key, cur, tot) => {
+        if (tot > 0) {
+          const pct = Math.min(99, Math.round((cur / tot) * 100));
+          bar.style.width = pct + '%';
+          text.textContent = `${key.includes('fetch') ? 'Mengunduh model AI' : 'Memproses piksel'}: ${pct}%`;
+        }
+      }
+    });
+    const resImg = await loadImgFromBlob(outBlob);
+    bgFgCtx.clearRect(0, 0, bgState.width, bgState.height);
+    bgFgCtx.drawImage(resImg, 0, 0, bgState.width, bgState.height);
+    bgState.initialAiData = bgFgCtx.getImageData(0, 0, bgState.width, bgState.height);
+    bgState.undoStack = [];
+    updateBgControls();
+    renderBgDisplay();
+  } catch (err) {
+    window.showPopup('error', 'Gagal AI', 'Gunakan "Hapus Warna Polos" atau Kuas Koreksi. Detail: ' + err.message, [{ text: 'OK', class: 'btn-primary-custom' }]);
+  } finally {
+    overlay.classList.add('d-none'); overlay.classList.remove('d-flex');
+  }
+}
+
+function applySolidRemoval(tolerance) {
+  pushBgUndo();
+  const src = bgOriginalCtx.getImageData(0, 0, bgState.width, bgState.height);
+  const out = bgFgCtx.createImageData(bgState.width, bgState.height);
+  const d = src.data, o = out.data, w = bgState.width, h = bgState.height;
+  const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, (w * h - 1) * 4];
+  const bgR = corners.reduce((s, i) => s + d[i], 0) / 4;
+  const bgG = corners.reduce((s, i) => s + d[i + 1], 0) / 4;
+  const bgB = corners.reduce((s, i) => s + d[i + 2], 0) / 4;
+  const visited = new Uint8Array(w * h), queue = new Int32Array(w * h);
+  let head = 0, tail = 0;
+  const match = idx => Math.hypot(d[idx*4]-bgR, d[idx*4+1]-bgG, d[idx*4+2]-bgB) <= tolerance;
+  for (let x = 0; x < w; x++) {
+    const t = x, b = (h - 1) * w + x;
+    if (!visited[t] && match(t)) { visited[t] = 1; queue[tail++] = t; }
+    if (!visited[b] && match(b)) { visited[b] = 1; queue[tail++] = b; }
+  }
+  for (let y = 0; y < h; y++) {
+    const l = y * w, r = y * w + (w - 1);
+    if (!visited[l] && match(l)) { visited[l] = 1; queue[tail++] = l; }
+    if (!visited[r] && match(r)) { visited[r] = 1; queue[tail++] = r; }
+  }
+  while (head < tail) {
+    const c = queue[head++], cx = c % w, cy = (c - cx) / w;
+    [cx > 0 ? c - 1 : -1, cx < w - 1 ? c + 1 : -1, cy > 0 ? c - w : -1, cy < h - 1 ? c + w : -1].forEach(n => {
+      if (n >= 0 && !visited[n] && match(n)) { visited[n] = 1; queue[tail++] = n; }
+    });
+  }
+  for (let i = 0; i < w * h; i++) {
+    o[i*4] = d[i*4]; o[i*4+1] = d[i*4+1]; o[i*4+2] = d[i*4+2]; o[i*4+3] = visited[i] ? 0 : d[i*4+3];
+  }
+  bgFgCtx.putImageData(out, 0, 0);
+  if (!bgState.initialAiData) bgState.initialAiData = bgFgCtx.getImageData(0, 0, w, h);
+  renderBgDisplay();
+}
+
+function getBgCoords(clientX, clientY) {
+  const rect = bgDisplayCanvas.getBoundingClientRect();
+  return { x: (clientX - rect.left) * (bgDisplayCanvas.width / rect.width), y: (clientY - rect.top) * (bgDisplayCanvas.height / rect.height) };
+}
+
+function applyBgBrush(x, y) {
+  const rect = bgDisplayCanvas.getBoundingClientRect();
+  const radius = (bgState.brushSize * (bgDisplayCanvas.width / rect.width)) / 2;
+  const inner = radius * (1 - bgState.brushFeather);
+  bgFgCtx.save();
+  if (bgState.brushMode === 'erase') {
+    bgFgCtx.globalCompositeOperation = 'destination-out';
+    const g = bgFgCtx.createRadialGradient(x, y, inner, x, y, radius);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    bgFgCtx.fillStyle = g;
+    bgFgCtx.beginPath(); bgFgCtx.arc(x, y, radius, 0, Math.PI * 2); bgFgCtx.fill();
+  } else {
+    const stamp = document.createElement('canvas');
+    const size = Math.ceil(radius * 2); stamp.width = size; stamp.height = size;
+    const sCtx = stamp.getContext('2d');
+    sCtx.drawImage(bgOriginalCanvas, x - radius, y - radius, size, size, 0, 0, size, size);
+    sCtx.globalCompositeOperation = 'destination-in';
+    const g = sCtx.createRadialGradient(radius, radius, inner, radius, radius, radius);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    sCtx.fillStyle = g; sCtx.beginPath(); sCtx.arc(radius, radius, radius, 0, Math.PI * 2); sCtx.fill();
+    bgFgCtx.globalCompositeOperation = 'source-over';
+    bgFgCtx.drawImage(stamp, x - radius, y - radius);
+  }
+  bgFgCtx.restore();
+}
+
+function startBgStroke(cx, cy) {
+  if (!bgState.hasImage || bgState.isComparing) return;
+  pushBgUndo();
+  bgState.isDrawing = true;
+  const pt = getBgCoords(cx, cy);
+  bgState.lastX = pt.x; bgState.lastY = pt.y;
+  applyBgBrush(pt.x, pt.y); renderBgDisplay();
+}
+
+function moveBgStroke(cx, cy) {
+  const rect = bgDisplayCanvas.getBoundingClientRect();
+  const inside = bgState.hasImage && document.getElementById('content-tab-bgremover').classList.contains('active') && cx >= rect.left && cx <= rect.right && cy >= rect.top && cy <= rect.bottom;
+  if (!inside) { bgBrushCursor.style.display = 'none'; }
+  else {
+    bgBrushCursor.style.display = 'block';
+    bgBrushCursor.style.left = cx + 'px'; bgBrushCursor.style.top = cy + 'px';
+    bgBrushCursor.style.width = bgState.brushSize + 'px'; bgBrushCursor.style.height = bgState.brushSize + 'px';
+    bgBrushCursor.style.border = bgState.brushMode === 'erase' ? '2px solid #dc2626' : '2px solid #2563eb';
+    bgBrushCursor.style.background = bgState.brushMode === 'erase' ? 'rgba(220,38,38,0.15)' : 'rgba(37,99,235,0.15)';
+  }
+  if (!bgState.isDrawing) return;
+  const pt = getBgCoords(cx, cy);
+  const dist = Math.hypot(pt.x - bgState.lastX, pt.y - bgState.lastY);
+  const step = Math.max(1, (bgState.brushSize * (bgDisplayCanvas.width / rect.width)) * 0.18);
+  const steps = Math.ceil(dist / step);
+  for (let i = 0; i <= steps; i++) {
+    const t = steps === 0 ? 0 : i / steps;
+    applyBgBrush(bgState.lastX + (pt.x - bgState.lastX) * t, bgState.lastY + (pt.y - bgState.lastY) * t);
+  }
+  bgState.lastX = pt.x; bgState.lastY = pt.y;
+  renderBgDisplay();
+}
+
+bgDisplayCanvas.addEventListener('mousedown', e => { if (e.button === 0) startBgStroke(e.clientX, e.clientY); });
+window.addEventListener('mousemove', e => moveBgStroke(e.clientX, e.clientY));
+window.addEventListener('mouseup', () => { bgState.isDrawing = false; });
+bgDisplayCanvas.addEventListener('mouseleave', () => { bgBrushCursor.style.display = 'none'; });
+
+document.getElementById('bgUploadNewBtn').addEventListener('click', () => bgFileInput.click());
+bgEmptyDropzone.addEventListener('click', () => bgFileInput.click());
+bgFileInput.addEventListener('change', e => { if (e.target.files?.[0]) handleBgFile(e.target.files[0]); e.target.value = ''; });
+
+['dragenter', 'dragover'].forEach(evt => {
+  bgWorkspaceBox.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); });
+});
+bgWorkspaceBox.addEventListener('drop', e => {
+  e.preventDefault(); e.stopPropagation();
+  if (e.dataTransfer?.files?.[0]) handleBgFile(e.dataTransfer.files[0]);
+});
+
+document.getElementById('bgRerunAiBtn').addEventListener('click', runBgAi);
+document.getElementById('bgSolidBtn').addEventListener('click', () => {
+  document.getElementById('bgToleranceBox').classList.remove('d-none');
+  applySolidRemoval(parseInt(document.getElementById('bgToleranceSlider').value, 10));
+});
+document.getElementById('bgToleranceSlider').addEventListener('input', e => {
+  document.getElementById('bgToleranceVal').textContent = e.target.value;
+  if (bgState.hasImage) applySolidRemoval(parseInt(e.target.value, 10));
+});
+
+document.getElementById('bgUndoBtn').addEventListener('click', () => {
+  if (!bgState.undoStack.length) return;
+  bgFgCtx.putImageData(bgState.undoStack.pop(), 0, 0);
+  updateBgControls(); renderBgDisplay();
+});
+document.getElementById('bgResetMaskBtn').addEventListener('click', () => {
+  if (!bgState.hasImage) return;
+  pushBgUndo();
+  if (bgState.initialAiData) bgFgCtx.putImageData(bgState.initialAiData, 0, 0);
+  else { bgFgCtx.clearRect(0, 0, bgState.width, bgState.height); bgFgCtx.drawImage(bgOriginalCanvas, 0, 0); }
+  renderBgDisplay();
+});
+
+const cmpBtn = document.getElementById('bgCompareBtn');
+cmpBtn.addEventListener('mousedown', () => { bgState.isComparing = true; renderBgDisplay(); });
+window.addEventListener('mouseup', () => { if (bgState.isComparing) { bgState.isComparing = false; renderBgDisplay(); } });
+
+document.getElementById('bgModeEraseBtn').addEventListener('click', () => {
+  bgState.brushMode = 'erase';
+  document.getElementById('bgModeEraseBtn').className = 'btn-danger-custom flex-fill';
+  document.getElementById('bgModeRestoreBtn').className = 'btn-secondary-custom flex-fill';
+});
+document.getElementById('bgModeRestoreBtn').addEventListener('click', () => {
+  bgState.brushMode = 'restore';
+  document.getElementById('bgModeRestoreBtn').className = 'btn-info-custom flex-fill';
+  document.getElementById('bgModeEraseBtn').className = 'btn-secondary-custom flex-fill';
+});
+
+document.getElementById('bgBrushSizeSlider').addEventListener('input', e => {
+  bgState.brushSize = parseInt(e.target.value, 10);
+  document.getElementById('bgBrushSizeLabel').textContent = bgState.brushSize + ' px';
+});
+document.getElementById('bgBrushFeatherSlider').addEventListener('input', e => {
+  bgState.brushFeather = parseInt(e.target.value, 10) / 100;
+  document.getElementById('bgBrushFeatherLabel').textContent = e.target.value + '%';
+});
+
+document.querySelectorAll('.bg-swatch').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.bg-swatch').forEach(s => s.classList.remove('active-swatch'));
+    btn.classList.add('active-swatch');
+    bgState.bgColor = btn.dataset.bg;
+    document.getElementById('bgColorLabel').textContent = btn.dataset.name;
+    renderBgDisplay();
+  });
+});
+document.getElementById('bgCustomColor').addEventListener('input', e => {
+  document.querySelectorAll('.bg-swatch').forEach(s => s.classList.remove('active-swatch'));
+  bgState.bgColor = e.target.value.toUpperCase();
+  document.getElementById('bgColorLabel').textContent = bgState.bgColor;
+  renderBgDisplay();
+});
+
+function buildExportCanvas(format) {
+  const ec = document.createElement('canvas'); ec.width = bgState.width; ec.height = bgState.height;
+  const ctx = ec.getContext('2d');
+  if (format === 'jpeg') {
+    ctx.fillStyle = bgState.bgColor === 'transparent' ? '#FFFFFF' : bgState.bgColor;
+    ctx.fillRect(0, 0, ec.width, ec.height);
+  } else if (bgState.bgColor !== 'transparent') {
+    ctx.fillStyle = bgState.bgColor;
+    ctx.fillRect(0, 0, ec.width, ec.height);
+  }
+  ctx.drawImage(bgFgCanvas, 0, 0);
+  return ec;
+}
+
+function exportBg(format) {
+  if (!bgState.hasImage) return;
+  const ec = buildExportCanvas(format);
+  ec.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url;
+    a.download = `${bgState.fileName}-nobg.${format === 'jpeg' ? 'jpg' : 'png'}`;
+    a.click(); URL.revokeObjectURL(url);
+  }, format === 'jpeg' ? 'image/jpeg' : 'image/png', 0.94);
+}
+
+document.getElementById('bgDownloadPngBtn').addEventListener('click', () => exportBg('png'));
+document.getElementById('bgDownloadJpgBtn').addEventListener('click', () => exportBg('jpeg'));
 </script>
 </body>
 </html>
