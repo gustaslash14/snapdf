@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SNA PDF Editor - Beta 2</title>
+<title>SNA PDF Editor - Beta 3</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 <style>
@@ -666,7 +666,7 @@ border: 1px solid var(--border);
 <div class="brand-icon">SNA</div>
 <div class="brand-text">
 <div class="brand-name">SNA PDF</div>
-<div class="brand-sub">Editor Beta 2</div>
+<div class="brand-sub">Editor Beta 3</div>
 </div>
 </div>
 <div class="nav-section">
@@ -1063,7 +1063,7 @@ Halaman Terpilih: <span id="splitSelectedCount">0</span> dari <span id="splitTot
 <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
 <div>
 <h1 class="page-title">Hapus Background Gambar</h1>
-<p class="page-subtitle">AI / ML di browser untuk membersihkan latar belakang gambar tanda tangan, stempel, atau foto</p>
+<p class="page-subtitle">Pilih metode hapus background (AI atau Warna Polos) dan koreksi tepi langsung di browser</p>
 </div>
 <div class="ai-status-pill" id="bgAiStatusPill">
 <span id="bgAiStatusDot" style="width:9px;height:9px;border-radius:50%;background:#f59e0b;display:inline-block;"></span>
@@ -1124,6 +1124,7 @@ Halaman Terpilih: <span id="splitSelectedCount">0</span> dari <span id="splitTot
 <button type="button" class="btn-secondary-custom flex-fill" id="bgRerunAiBtn" disabled style="font-size:0.85rem;padding:0.6rem;">Proses AI</button>
 <button type="button" class="btn-secondary-custom flex-fill" id="bgSolidBtn" disabled style="font-size:0.85rem;padding:0.6rem;">Hapus Warna Polos</button>
 </div>
+<div class="small text-secondary mt-2" id="bgMethodHint">Upload gambar, lalu pilih <strong>Proses AI</strong> atau <strong>Hapus Warna Polos</strong>.</div>
 <div id="bgToleranceBox" class="mt-3 pt-3 border-top d-none">
 <div class="d-flex justify-content-between small mb-1">
 <span class="fw-semibold text-secondary">Toleransi Warna Polos</span>
@@ -2443,6 +2444,9 @@ function updateBgControls() {
   const en = bgState.hasImage;
   ['bgRerunAiBtn', 'bgSolidBtn', 'bgResetMaskBtn', 'bgCompareBtn', 'bgModeEraseBtn', 'bgModeRestoreBtn', 'bgDownloadPngBtn', 'bgDownloadJpgBtn']
     .forEach(id => { document.getElementById(id).disabled = !en; });
+  if (isFileProtocol) {
+    document.getElementById('bgRerunAiBtn').disabled = true;
+  }
   document.getElementById('bgUndoBtn').disabled = bgState.undoStack.length === 0;
 }
 
@@ -2477,6 +2481,38 @@ function loadImgFromBlob(blob) {
   });
 }
 
+function resetBgTool() {
+  bgState.hasImage = false;
+  bgState.fileName = 'hasil-nobg';
+  bgState.fileBlob = null;
+  bgState.width = 0;
+  bgState.height = 0;
+  bgState.bgColor = 'transparent';
+  bgState.brushMode = 'erase';
+  bgState.isDrawing = false;
+  bgState.isComparing = false;
+  bgState.initialAiData = null;
+  bgState.undoStack = [];
+
+  bgFileInput.value = '';
+  [bgOriginalCanvas, bgFgCanvas, bgDisplayCanvas].forEach(c => { c.width = 0; c.height = 0; });
+
+  bgCanvasWrapper.classList.add('d-none');
+  bgEmptyDropzone.classList.remove('d-none');
+  document.getElementById('bgMetaBadge').classList.add('d-none');
+  document.getElementById('bgToleranceBox').classList.add('d-none');
+  document.getElementById('bgToleranceSlider').value = 35;
+  document.getElementById('bgToleranceVal').textContent = '35';
+
+  document.querySelectorAll('.bg-swatch').forEach((s, idx) => s.classList.toggle('active-swatch', idx === 0));
+  document.getElementById('bgColorLabel').textContent = 'Transparan';
+  document.getElementById('bgModeEraseBtn').className = 'btn-danger-custom flex-fill';
+  document.getElementById('bgModeRestoreBtn').className = 'btn-secondary-custom flex-fill';
+  document.getElementById('bgMethodHint').innerHTML = 'Upload gambar, lalu pilih <strong>Proses AI</strong> atau <strong>Hapus Warna Polos</strong>.';
+  bgBrushCursor.style.display = 'none';
+  updateBgControls();
+}
+
 async function handleBgFile(file) {
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
     window.showPopup('error', 'Format Tidak Didukung', 'Gunakan file PNG, JPG, atau WEBP.', [{ text: 'OK', class: 'btn-primary-custom' }]);
@@ -2495,6 +2531,8 @@ async function handleBgFile(file) {
   bgState.hasImage = true;
   bgState.undoStack = [];
   bgState.initialAiData = null;
+  document.getElementById('bgToleranceBox').classList.add('d-none');
+  document.getElementById('bgMethodHint').innerHTML = 'Gambar siap. Klik <strong>Proses AI</strong> atau <strong>Hapus Warna Polos</strong> sesuai kebutuhan.';
   updateBgControls();
   bgEmptyDropzone.classList.add('d-none');
   bgCanvasWrapper.classList.remove('d-none');
@@ -2502,16 +2540,14 @@ async function handleBgFile(file) {
   badge.classList.remove('d-none');
   badge.textContent = `${bgState.width} × ${bgState.height} px`;
   renderBgDisplay();
-
-  if (removeBackgroundFn && !isFileProtocol) {
-    await runBgAi();
-  } else {
-    document.getElementById('bgToleranceBox').classList.remove('d-none');
-  }
 }
 
 async function runBgAi() {
-  if (!bgState.fileBlob || !removeBackgroundFn) return;
+  if (!bgState.fileBlob) return;
+  if (!removeBackgroundFn || isFileProtocol) {
+    window.showPopup('error', 'AI Tidak Tersedia', 'Engine AI belum siap atau tidak didukung di mode file://. Gunakan "Hapus Warna Polos".', [{ text: 'OK', class: 'btn-primary-custom' }]);
+    return;
+  }
   const overlay = document.getElementById('bgProcessingOverlay');
   const bar = document.getElementById('bgProgressBar');
   const text = document.getElementById('bgProgressText');
@@ -2532,6 +2568,7 @@ async function runBgAi() {
     bgFgCtx.drawImage(resImg, 0, 0, bgState.width, bgState.height);
     bgState.initialAiData = bgFgCtx.getImageData(0, 0, bgState.width, bgState.height);
     bgState.undoStack = [];
+    document.getElementById('bgMethodHint').textContent = 'Segmentasi AI selesai. Gunakan Kuas Koreksi bila perlu.';
     updateBgControls();
     renderBgDisplay();
   } catch (err) {
@@ -2574,6 +2611,7 @@ function applySolidRemoval(tolerance) {
   }
   bgFgCtx.putImageData(out, 0, 0);
   if (!bgState.initialAiData) bgState.initialAiData = bgFgCtx.getImageData(0, 0, w, h);
+  document.getElementById('bgMethodHint').textContent = 'Warna polos dihapus. Geser toleransi atau gunakan Kuas Koreksi.';
   renderBgDisplay();
 }
 
@@ -2743,6 +2781,7 @@ function exportBg(format) {
     const a = document.createElement('a'); a.href = url;
     a.download = `${bgState.fileName}-nobg.${format === 'jpeg' ? 'jpg' : 'png'}`;
     a.click(); URL.revokeObjectURL(url);
+    resetBgTool();
   }, format === 'jpeg' ? 'image/jpeg' : 'image/png', 0.94);
 }
 
